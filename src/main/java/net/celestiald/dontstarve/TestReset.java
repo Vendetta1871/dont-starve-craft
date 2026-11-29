@@ -50,6 +50,8 @@ public final class TestReset {
         int index = state.advance();
         state.setWipeSecondsLeft(-1);
         HoundWave.paused = false;
+        net.celestiald.dontstarve.critter.BirdSpawner.paused = false;
+        net.celestiald.dontstarve.entity.DSBird.calm = false;
         server.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(true, server);
         server.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(true, server);
         server.tickRateManager().stopSprinting();

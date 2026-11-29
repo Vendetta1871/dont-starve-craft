@@ -62,6 +62,9 @@ public final class FuelValues {
         }
         // Creature drops and found items.
         BY_PREFAB.put("beardhair", MED);       // beardhair.lua:35
+        for (String feather : new String[] {"feather_crow", "feather_robin", "feather_robin_winter"}) {
+            BY_PREFAB.put(feather, TINY);      // feathers.lua: TINY_FUEL
+        }
         BY_PREFAB.put("beefalowool", MED);     // beefalowool.lua:40
         BY_PREFAB.put("furtuft", MED);         // furtuft.lua:48
         BY_PREFAB.put("poop", MED);            // poop.lua:109

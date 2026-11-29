@@ -35,7 +35,20 @@ public final class DSClient {
 
     private void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(DSEntities.HOUND.get(), HoundRenderer::new);
-        event.registerEntityRenderer(DSEntities.SPIDER.get(), DSSpiderRenderer::new);
+        event.registerEntityRenderer(DSEntities.SPIDER.get(), DSSpiderRenderer::spider);
+        event.registerEntityRenderer(DSEntities.SPIDER_WARRIOR.get(), DSSpiderRenderer::warrior);
+        event.registerEntityRenderer(DSEntities.SPIDER_QUEEN.get(), DSSpiderRenderer::queen);
+        event.registerEntityRenderer(DSEntities.BEE.get(), net.celestiald.dontstarve.client.DSBeeRenderer::new);
+        event.registerEntityRenderer(DSEntities.KILLERBEE.get(), net.celestiald.dontstarve.client.DSBeeRenderer::new);
+        event.registerEntityRenderer(DSEntities.BEEFALO.get(), net.celestiald.dontstarve.client.BeefaloRenderer::new);
+        event.registerEntityRenderer(DSEntities.BABYBEEFALO.get(), net.celestiald.dontstarve.client.BeefaloRenderer::new);
+        event.registerEntityRenderer(DSEntities.PIGMAN.get(), net.celestiald.dontstarve.client.PigRenderer::new);
+        event.registerEntityRenderer(DSEntities.PIGKING.get(), net.celestiald.dontstarve.client.PigKingRenderer::new);
+        event.registerEntityRenderer(DSEntities.RABBIT.get(), net.celestiald.dontstarve.client.DSRabbitRenderer::new);
+        event.registerEntityRenderer(DSEntities.CROW.get(), net.celestiald.dontstarve.client.DSBirdRenderer::new);
+        event.registerEntityRenderer(DSEntities.ROBIN.get(), net.celestiald.dontstarve.client.DSBirdRenderer::new);
+        event.registerEntityRenderer(DSEntities.ROBIN_WINTER.get(), net.celestiald.dontstarve.client.DSBirdRenderer::new);
+        event.registerEntityRenderer(DSEntities.BUTTERFLY.get(), net.celestiald.dontstarve.client.DSButterflyRenderer::new);
     }
 
     private static void onRegisterDimensionEffects(

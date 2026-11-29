@@ -43,7 +43,8 @@ public final class DSItems {
     /** Hound loot; edible with a health penalty, see MonsterMeatItem. */
     /** Rot (DST "spoiled_food", prefabs/spoiledfood.lua): what perished food becomes; SPOILED_HEALTH -1, SPOILED_HUNGER -10. */
     public static final DeferredItem<net.celestiald.dontstarve.item.DSFoodItem> SPOILED_FOOD = ITEMS.registerItem("spoiled_food",
-            p -> new net.celestiald.dontstarve.item.DSFoodItem(p, new net.celestiald.dontstarve.item.DSFoodItem.Edible(-10.0F, -1.0F, 0.0F)),
+            p -> new net.celestiald.dontstarve.item.DSFoodItem(p, new net.celestiald.dontstarve.item.DSFoodItem.Edible(-10.0F, -1.0F, 0.0F))
+                    .foodType(net.celestiald.dontstarve.item.DSFoodItem.FoodType.ROUGHAGE),
             new Item.Properties().stacksTo(40)
                     .food(new FoodProperties.Builder().nutrition(0).saturationModifier(0.0F).alwaysEdible().build()));
 
@@ -95,6 +96,27 @@ public final class DSItems {
             Item::new, new Item.Properties().stacksTo(40));
     public static final DeferredItem<BlockItem> SPIDER_DEN =
             ITEMS.registerSimpleBlockItem(DSBlocks.SPIDER_DEN);
+
+    public static final DeferredItem<BlockItem> BEEHIVE = ITEMS.registerSimpleBlockItem(DSBlocks.BEEHIVE);
+    public static final DeferredItem<BlockItem> WASPHIVE = ITEMS.registerSimpleBlockItem(DSBlocks.WASPHIVE);
+    /** Built through the crafting menu's placer (beebox recipe). */
+    public static final DeferredItem<BlockItem> BEEBOX = ITEMS.registerSimpleBlockItem(DSBlocks.BEEBOX);
+
+    /** Spider Eggs (spidereggsack.lua): plant one to get a new small den; STACK_SIZE_LARGEITEM 10. */
+    public static final DeferredItem<BlockItem> SPIDEREGGSACK = ITEMS.registerItem("spidereggsack",
+            properties -> new net.celestiald.dontstarve.item.DugPlantItem(DSBlocks.SPIDER_DEN.get(), properties),
+            new Item.Properties().stacksTo(10));
+    /** Honeycomb (honeycomb.lua): the default stackable size STACK_SIZE_MEDITEM 20. */
+    public static final DeferredItem<Item> HONEYCOMB = ITEMS.registerItem("honeycomb",
+            Item::new, new Item.Properties().stacksTo(20));
+    /** Stinger (stinger.lua): STACK_SIZE_SMALLITEM 40. */
+    public static final DeferredItem<Item> STINGER = ITEMS.registerItem("stinger",
+            Item::new, new Item.Properties().stacksTo(40));
+    /** Honey (honey.lua): hunger CALORIES_TINY, health HEALING_SMALL 3, PERISH_SUPERSLOW 40 days. */
+    public static final DeferredItem<net.celestiald.dontstarve.item.DSFoodItem> HONEY = food("honey", 9.375F, 3.0F, 40 * 480.0F);
+    /** A bee as an inventory item (bee.lua: inventoryitem, stackable 20): put it down to let it fly. */
+    public static final DeferredItem<net.celestiald.dontstarve.item.BeeItem> BEE = ITEMS.registerItem("bee",
+            net.celestiald.dontstarve.item.BeeItem::new, new Item.Properties().stacksTo(20));
 
     // Prototyper structures: built through the crafting menu's placer, never carried in survival.
     public static final DeferredItem<BlockItem> RESEARCHLAB = ITEMS.registerSimpleBlockItem(DSBlocks.RESEARCHLAB);
@@ -187,6 +209,70 @@ public final class DSItems {
     public static final DeferredItem<BlockItem> FLOWER = ITEMS.registerSimpleBlockItem(DSBlocks.FLOWER);
     public static final DeferredItem<BlockItem> REEDS = ITEMS.registerSimpleBlockItem(DSBlocks.REEDS);
 
+    // ---- Herd drops (prefabs/meats.lua raw/cooked/driedmeat, poop.lua, beefalowool.lua, horn.lua, pigskin.lua) ----
+    /** Meat (meats.lua:371-387): hunger CALORIES_MED 25, health HEALING_TINY 1, sanity -SANITY_SMALL 10, PERISH_FAST 6 days; cookable, dryable in DRY_MED (2 days); stackable default 20. */
+    public static final DeferredItem<net.celestiald.dontstarve.item.DSFoodItem> MEAT = meat("meat", 25.0F, 1.0F, -10.0F, 6 * 480.0F,
+            f -> f.cookInto(() -> DSItems.COOKEDMEAT.get()).dryInto(() -> DSItems.MEAT_DRIED.get(), 2 * 480.0F));
+    /** Cooked Meat (meats.lua:343-364): hunger 25, health HEALING_SMALL 3, no sanity, PERISH_MED 10 days. */
+    public static final DeferredItem<net.celestiald.dontstarve.item.DSFoodItem> COOKEDMEAT = meat("cookedmeat", 25.0F, 3.0F, 0.0F, 10 * 480.0F, f -> { });
+    /** Jerky (meats.lua:366-380): hunger 25, health HEALING_MED 20, sanity SANITY_MED 15, PERISH_PRESERVED 20 days. */
+    public static final DeferredItem<net.celestiald.dontstarve.item.DSFoodItem> MEAT_DRIED = meat("meat_dried", 25.0F, 20.0F, 15.0F, 20 * 480.0F, f -> { });
+    /** Manure (poop.lua): a fertilizer and MED_FUEL (FuelValues); stackable default 20. */
+    public static final DeferredItem<Item> POOP = ITEMS.registerItem("poop", Item::new, new Item.Properties().stacksTo(20));
+    /** Beefalo Wool (beefalowool.lua): STACK_SIZE_SMALLITEM 40, MED_FUEL (FuelValues). */
+    public static final DeferredItem<Item> BEEFALOWOOL = ITEMS.registerItem("beefalowool", Item::new, new Item.Properties().stacksTo(40));
+    /** Beefalo Horn (horn.lua): not stackable; the PLAY instrument action (HORN_USES 10) is not ported. */
+    public static final DeferredItem<Item> HORN = ITEMS.registerItem("horn", Item::new, new Item.Properties().stacksTo(1));
+    /** Pig Skin (pigskin.lua): STACK_SIZE_SMALLITEM 40, burnable, HORRIBLE food for pigs only. */
+    public static final DeferredItem<Item> PIGSKIN = ITEMS.registerItem("pigskin", Item::new, new Item.Properties().stacksTo(40));
+    public static final DeferredItem<BlockItem> PIGHOUSE = ITEMS.registerSimpleBlockItem(DSBlocks.PIGHOUSE);
+
+    private static DeferredItem<net.celestiald.dontstarve.item.DSFoodItem> meat(String id, float hunger, float health, float sanity,
+                                                                                float perishDsSeconds,
+                                                                                java.util.function.Consumer<net.celestiald.dontstarve.item.DSFoodItem> setup) {
+        return ITEMS.registerItem(id,
+                p -> {
+                    net.celestiald.dontstarve.item.DSFoodItem item = new net.celestiald.dontstarve.item.DSFoodItem(p,
+                            new net.celestiald.dontstarve.item.DSFoodItem.Edible(hunger, health, sanity),
+                            perishDsSeconds, () -> SPOILED_FOOD.get());
+                    item.foodType(net.celestiald.dontstarve.item.DSFoodItem.FoodType.MEAT);
+                    setup.accept(item);
+                    return item;
+                },
+                new Item.Properties().stacksTo(20)
+                        .food(new FoodProperties.Builder().nutrition(0).saturationModifier(0.0F).alwaysEdible().build()));
+    }
+
+    // DS-4 critters: loot of rabbits, birds and butterflies (meats.lua, seeds.lua, feathers.lua,
+    // butterflywings.lua, butter.lua, nightmarefuel.lua). Textures are vanilla placeholders.
+    /** Morsel (meats.lua:407-425): hunger CALORIES_SMALL 12.5, sanity -SANITY_SMALL 10, PERISH_FAST 6 days; cooks to Cooked Morsel, dries (DRY_FAST 1 day) to Small Jerky. */
+    public static final DeferredItem<net.celestiald.dontstarve.item.DSFoodItem> SMALLMEAT = food("smallmeat", 12.5F, 0.0F, -10.0F, 2880.0F,
+            f -> f.cookInto(() -> DSItems.COOKEDSMALLMEAT.get()).dryInto(() -> DSItems.SMALLMEAT_DRIED.get(), 480.0F));
+    /** Cooked Morsel (meats.lua:427-445): hunger 12.5, health HEALING_TINY 1, PERISH_MED 10 days. */
+    public static final DeferredItem<net.celestiald.dontstarve.item.DSFoodItem> COOKEDSMALLMEAT = food("cookedsmallmeat", 12.5F, 1.0F, 0.0F, 4800.0F, f -> { });
+    /** Small Jerky (meats.lua:447-463): hunger 12.5, health HEALING_MEDSMALL 8, sanity SANITY_SMALL 10, PERISH_PRESERVED 20 days. */
+    public static final DeferredItem<net.celestiald.dontstarve.item.DSFoodItem> SMALLMEAT_DRIED = food("smallmeat_dried", 12.5F, 8.0F, 10.0F, 9600.0F, f -> { });
+    /** Seeds (seeds.lua:147-148): hunger CALORIES_TINY / 2, PERISH_SUPERSLOW 40 days; cookable to Toasted Seeds. */
+    public static final DeferredItem<net.celestiald.dontstarve.item.DSFoodItem> SEEDS = food("seeds", 4.6875F, 0.0F, 19200.0F,
+            f -> f.cookInto(() -> DSItems.SEEDS_COOKED.get()));
+    /** Toasted Seeds (seeds.lua:183-193): hunger CALORIES_TINY / 2, health HEALING_TINY 1, PERISH_MED 10 days. */
+    public static final DeferredItem<net.celestiald.dontstarve.item.DSFoodItem> SEEDS_COOKED = food("seeds_cooked", 4.6875F, 1.0F, 4800.0F);
+    /** Butterfly Wings (butterflywings.lua:35-49): hunger CALORIES_TINY 9.375, health HEALING_MEDSMALL 8, PERISH_FAST 6 days. */
+    public static final DeferredItem<net.celestiald.dontstarve.item.DSFoodItem> BUTTERFLYWINGS = food("butterflywings", 9.375F, 8.0F, 2880.0F);
+    /** Butter (butter.lua:32-47): hunger CALORIES_MED 25, health HEALING_LARGE 40, PERISH_SUPERSLOW 40 days. */
+    public static final DeferredItem<net.celestiald.dontstarve.item.DSFoodItem> BUTTER = food("butter", 25.0F, 40.0F, 19200.0F);
+    /** Bird feathers (feathers.lua): STACK_SIZE_SMALLITEM 40, TINY_FUEL. */
+    public static final DeferredItem<Item> FEATHER_CROW = ITEMS.registerItem("feather_crow",
+            Item::new, new Item.Properties().stacksTo(40));
+    public static final DeferredItem<Item> FEATHER_ROBIN = ITEMS.registerItem("feather_robin",
+            Item::new, new Item.Properties().stacksTo(40));
+    public static final DeferredItem<Item> FEATHER_ROBIN_WINTER = ITEMS.registerItem("feather_robin_winter",
+            Item::new, new Item.Properties().stacksTo(40));
+    /** Nightmare Fuel (nightmarefuel.lua:78-83): STACK_SIZE_SMALLITEM 40, LARGE_FUEL of the nightmare fuel type. */
+    public static final DeferredItem<Item> NIGHTMAREFUEL = ITEMS.registerItem("nightmarefuel",
+            Item::new, new Item.Properties().stacksTo(40));
+    public static final DeferredItem<BlockItem> RABBIT_HOLE = ITEMS.registerSimpleBlockItem(DSBlocks.RABBIT_HOLE);
+
     private static DeferredItem<net.celestiald.dontstarve.item.DSFoodItem> food(String id, float hunger, float health,
                                                                                 float perishDsSeconds) {
         return food(id, hunger, health, perishDsSeconds, f -> { });
@@ -195,10 +281,16 @@ public final class DSItems {
     private static DeferredItem<net.celestiald.dontstarve.item.DSFoodItem> food(String id, float hunger, float health,
                                                                                 float perishDsSeconds,
                                                                                 java.util.function.Consumer<net.celestiald.dontstarve.item.DSFoodItem> setup) {
+        return food(id, hunger, health, 0.0F, perishDsSeconds, setup);
+    }
+
+    private static DeferredItem<net.celestiald.dontstarve.item.DSFoodItem> food(String id, float hunger, float health,
+                                                                                float sanity, float perishDsSeconds,
+                                                                                java.util.function.Consumer<net.celestiald.dontstarve.item.DSFoodItem> setup) {
         return ITEMS.registerItem(id,
                 p -> {
                     net.celestiald.dontstarve.item.DSFoodItem item = new net.celestiald.dontstarve.item.DSFoodItem(p,
-                            new net.celestiald.dontstarve.item.DSFoodItem.Edible(hunger, health, 0.0F),
+                            new net.celestiald.dontstarve.item.DSFoodItem.Edible(hunger, health, sanity),
                             perishDsSeconds, () -> SPOILED_FOOD.get());
                     setup.accept(item);
                     return item;

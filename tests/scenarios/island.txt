@@ -63,9 +63,9 @@ execute in dontstarve:islands positioned 7454720 75 0 run data get entity @e[lim
 #expect Hound has the following entity data
 ds hound now 2
 #expect released: [2-5] hound
-// Hound loot (hound.lua:110-113): monster meat always, hound's tooth 12.5 %.
+// Hound loot (hound.lua:110-113): monster meat always, hound's tooth 12.5 % (then the reply only counts 2 items).
 execute in dontstarve:islands run loot spawn 7454720 76 0 loot dontstarve:entities/hound
-#expect Dropped .*Monster Meat
+#expect Dropped (1 \[Monster Meat\]|2 items)
 // Spider loot (spider.lua:645-650): exactly one of monster meat / silk / spider gland.
 execute in dontstarve:islands run loot spawn 7454720 76 0 loot dontstarve:entities/spider
 #expect Dropped 1 \[(Monster Meat|Silk|Spider Gland)\]

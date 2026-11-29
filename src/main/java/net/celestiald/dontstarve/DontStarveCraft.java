@@ -68,6 +68,10 @@ public final class DontStarveCraft {
         NeoForge.EVENT_BUS.addListener(net.celestiald.dontstarve.craft.CraftEvents::onLoggedIn);
         NeoForge.EVENT_BUS.addListener(net.celestiald.dontstarve.craft.CraftEvents::onChangedDimension);
 
+        NeoForge.EVENT_BUS.addListener(net.celestiald.dontstarve.herd.HerdData::onServerTick);
+        NeoForge.EVENT_BUS.addListener(net.celestiald.dontstarve.herd.HerdCommands::register);
+        NeoForge.EVENT_BUS.addListener(net.celestiald.dontstarve.world.IslandWildlife::onChunkLoad);
+        NeoForge.EVENT_BUS.addListener(net.celestiald.dontstarve.world.IslandWildlife::onServerTick);
         NeoForge.EVENT_BUS.addListener(HoundWave::onServerTick);
         NeoForge.EVENT_BUS.addListener(DSTorch::onServerTick);
         NeoForge.EVENT_BUS.addListener(SpeedProbe::onServerTick);
@@ -87,6 +91,12 @@ public final class DontStarveCraft {
         NeoForge.EVENT_BUS.addListener(net.celestiald.dontstarve.fire.FireCommands::register);
         NeoForge.EVENT_BUS.addListener(net.celestiald.dontstarve.cook.CookCommands::register);
         NeoForge.EVENT_BUS.addListener(net.celestiald.dontstarve.storage.StorageCommands::register);
+        NeoForge.EVENT_BUS.addListener(net.celestiald.dontstarve.hive.HiveCommands::register);
+        NeoForge.EVENT_BUS.addListener(net.celestiald.dontstarve.world.SpiderCreep::onServerTick);
+
+        NeoForge.EVENT_BUS.addListener(net.celestiald.dontstarve.critter.BirdSpawner::onServerTick);
+        NeoForge.EVENT_BUS.addListener(net.celestiald.dontstarve.critter.ButterflySpawner::onServerTick);
+        NeoForge.EVENT_BUS.addListener(net.celestiald.dontstarve.critter.CritterCommands::register);
     }
 
     public static ResourceLocation rl(String path) {
@@ -102,5 +112,18 @@ public final class DontStarveCraft {
             net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent event) {
         event.put(DSEntities.HOUND.get(), Hound.createAttributes().build());
         event.put(DSEntities.SPIDER.get(), DSSpider.createAttributes().build());
+        event.put(DSEntities.BEEFALO.get(), net.celestiald.dontstarve.entity.Beefalo.createAttributes().build());
+        event.put(DSEntities.BABYBEEFALO.get(), net.celestiald.dontstarve.entity.BabyBeefalo.createBabyAttributes().build());
+        event.put(DSEntities.PIGMAN.get(), net.celestiald.dontstarve.entity.Pig.createAttributes().build());
+        event.put(DSEntities.PIGKING.get(), net.celestiald.dontstarve.entity.PigKing.createAttributes().build());
+        event.put(DSEntities.SPIDER_WARRIOR.get(), net.celestiald.dontstarve.entity.SpiderWarrior.createAttributes().build());
+        event.put(DSEntities.SPIDER_QUEEN.get(), net.celestiald.dontstarve.entity.SpiderQueen.createAttributes().build());
+        event.put(DSEntities.BEE.get(), net.celestiald.dontstarve.entity.DSBee.createAttributes().build());
+        event.put(DSEntities.KILLERBEE.get(), net.celestiald.dontstarve.entity.DSBee.createAttributes().build());
+        event.put(DSEntities.RABBIT.get(), net.celestiald.dontstarve.entity.DSRabbit.createAttributes().build());
+        event.put(DSEntities.CROW.get(), net.celestiald.dontstarve.entity.DSBird.createAttributes().build());
+        event.put(DSEntities.ROBIN.get(), net.celestiald.dontstarve.entity.DSBird.createAttributes().build());
+        event.put(DSEntities.ROBIN_WINTER.get(), net.celestiald.dontstarve.entity.DSBird.createAttributes().build());
+        event.put(DSEntities.BUTTERFLY.get(), net.celestiald.dontstarve.entity.DSButterfly.createAttributes().build());
     }
 }

@@ -1,0 +1,39 @@
+{
+  "values": [
+    "dontstarve:monstermeat",
+    "dontstarve:cookedmonstermeat",
+    "dontstarve:monstermeat_dried",
+    {
+      "id": "dontstarve:meat",
+      "required": false
+    },
+    {
+      "id": "dontstarve:cookedmeat",
+      "required": false
+    },
+    {
+      "id": "dontstarve:meat_dried",
+      "required": false
+    },
+    {
+      "id": "dontstarve:smallmeat",
+      "required": false
+    },
+    {
+      "id": "dontstarve:cookedsmallmeat",
+      "required": false
+    },
+    {
+      "id": "dontstarve:smallmeat_dried",
+      "required": false
+    },
+    {
+      "id": "dontstarve:drumstick",
+      "required": false
+    },
+    {
+      "id": "dontstarve:drumstick_cooked",
+      "required": false
+    }
+  ]
+}

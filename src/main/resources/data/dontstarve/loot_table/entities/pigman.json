@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:entity",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        { "type": "minecraft:item", "name": "dontstarve:meat", "weight": 3 },
+        { "type": "minecraft:item", "name": "dontstarve:pigskin", "weight": 1 }
+      ]
+    }
+  ]
+}

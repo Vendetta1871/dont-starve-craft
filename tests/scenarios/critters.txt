@@ -1,0 +1,382 @@
+// PLAYER: DS critters (rabbit.lua, rabbithole.lua, rabbitbrain.lua, birds.lua, birdspawner.lua,
+// butterfly.lua, butterflyspawner.lua, meats.lua, seeds.lua): loot tables, stats, the morsel and seeds foods
+// (eating, cooking, drying), rabbit holes (spawner timing by day phase, digging), rabbits fleeing and going
+// home, the beardling look and loot, bird landings and take-offs, butterflies and flowers.
+// The test platform lies out in the void east of the island: grass 112..160 east, stone at its far end.
+#wait-player {P} 180
+gamemode survival {P}
+ds hound pause on
+ds critter spawners off
+ds critter calm on
+ds codex {P}
+#expect read the Codex Umbra
+#sleep 3
+ds clock set 1 day 100
+ds island current
+// ---- Worldgen: rabbit holes lie on the island meadow (BGGrass smallmammal 0.02 -> rabbithole 0.01 x 0.7).
+execute in dontstarve:islands run forceload add {X-50} {Z-50} {X+49} {Z+49}
+#sleep 6
+execute in dontstarve:islands run fill {X-36} 75 {Z-36} {X+35} 78 {Z+35} minecraft:air replace dontstarve:rabbit_hole
+#expect Successfully filled [1-9]\d* block
+// ---- The platform.
+execute in dontstarve:islands run forceload add {X+112} {Z-30} {X+160} {Z+30}
+#sleep 4
+execute in dontstarve:islands run fill {X+112} 75 {Z-30} {X+160} 75 {Z+30} minecraft:grass_block
+#expect Successfully filled 2989 block
+execute in dontstarve:islands run fill {X+146} 75 {Z-30} {X+160} 75 {Z+30} minecraft:stone
+execute in dontstarve:islands run tp {P} {X+130} 76 {Z}
+ds island current
+#sleep 2
+// ---- Loot tables: rabbit morsel; beardling one of hair / monster meat / nightmare fuel; birds one of feather / morsel;
+// butterfly one of wings / butter.
+execute in dontstarve:islands run loot spawn {X+112} 76 {Z+25} loot dontstarve:entities/rabbit
+#expect Dropped 1 \[Morsel\]
+execute in dontstarve:islands run loot spawn {X+112} 76 {Z+25} loot dontstarve:entities/rabbit_beardling
+#expect Dropped 1 \[(Beard Hair|Monster Meat|Nightmare Fuel)\]
+execute in dontstarve:islands run loot spawn {X+112} 76 {Z+25} loot dontstarve:entities/crow
+#expect Dropped 1 \[(Jet Feather|Morsel)\]
+execute in dontstarve:islands run loot spawn {X+112} 76 {Z+25} loot dontstarve:entities/robin
+#expect Dropped 1 \[(Crimson Feather|Morsel)\]
+execute in dontstarve:islands run loot spawn {X+112} 76 {Z+25} loot dontstarve:entities/robin_winter
+#expect Dropped 1 \[(Azure Feather|Morsel)\]
+execute in dontstarve:islands run loot spawn {X+112} 76 {Z+25} loot dontstarve:entities/butterfly
+#expect Dropped 1 \[(Butterfly Wings|Butter)\]
+execute in dontstarve:islands run kill @e[type=item,x={X+110},y=70,z={Z+20},dx=6,dy=20,dz=10]
+// ---- Stats (tuning.lua): RABBIT_HEALTH 25 and BIRD_HEALTH 25 -> 3.33; the butterfly (health 1 -> 0.13) is held at the minimum max health of 1.
+execute in dontstarve:islands run summon dontstarve:rabbit {X+120} 76 {Z-20} {NoAI:1b}
+execute in dontstarve:islands run data get entity @e[type=dontstarve:rabbit,limit=1,x={X+120},y=76,z={Z-20},distance=..3] Health
+#expect 3\.33
+execute in dontstarve:islands run summon dontstarve:crow {X+120} 76 {Z-24} {NoAI:1b}
+execute in dontstarve:islands run data get entity @e[type=dontstarve:crow,limit=1,x={X+120},y=76,z={Z-24},distance=..3] Health
+#expect 3\.33
+execute in dontstarve:islands run summon dontstarve:butterfly {X+120} 77 {Z-28} {NoAI:1b}
+execute in dontstarve:islands run data get entity @e[type=dontstarve:butterfly,limit=1,x={X+120},y=77,z={Z-28},distance=..3] Health
+#expect 1\.0f
+execute in dontstarve:islands run kill @e[type=!minecraft:player,x={X+112},y=70,z={Z-30},dx=49,dy=30,dz=61]
+// ---- Foods: Morsel hunger 12.5 sanity -10; Cooked Morsel 12.5 health 1; Small Jerky 12.5 health 8 sanity +10;
+// Seeds 4.6875; Toasted Seeds 4.6875 health 1; Butterfly Wings 9.375 health 8; Butter 25 health 40.
+ds stats {P} set hunger 50
+ds stats {P} set sanity 100
+item replace entity {P} weapon.mainhand with dontstarve:smallmeat 1
+ds eat {P}
+#expect hunger 62\.[3-5]\d sanity (89\.[5-9]\d|90\.0\d)
+item replace entity {P} weapon.mainhand with dontstarve:smallmeat_dried 1
+ds stats {P} set hunger 50
+ds stats {P} set sanity 100
+ds eat {P}
+#expect hunger 62\.[3-5]\d sanity (109\.[5-9]\d|110\.0\d)
+item replace entity {P} weapon.mainhand with dontstarve:seeds 1
+ds stats {P} set hunger 50
+ds eat {P}
+#expect hunger 54\.[5-6]\d
+item replace entity {P} weapon.mainhand with dontstarve:butterflywings 1
+ds stats {P} set hunger 50
+ds eat {P}
+#expect hunger 59\.[2-3]\d
+item replace entity {P} weapon.mainhand with dontstarve:butter 1
+ds stats {P} set hunger 50
+ds eat {P}
+#expect hunger (74\.9|75\.0)\d
+// Perish: Morsel PERISH_FAST 2880 s (96 DS s cost 3.3 %), Cooked Morsel PERISH_MED 4800 (2 %), Small Jerky PRESERVED 9600 (1 %), Seeds SUPERSLOW 19200 (0.5 %).
+clear {P}
+item replace entity {P} hotbar.1 with dontstarve:smallmeat 1
+item replace entity {P} hotbar.2 with dontstarve:cookedsmallmeat 1
+item replace entity {P} hotbar.3 with dontstarve:smallmeat_dried 1
+item replace entity {P} hotbar.4 with dontstarve:seeds 1
+#sleep 1
+#ds-wait 96
+item replace entity {P} weapon.mainhand from entity {P} hotbar.1
+ds perish {P}
+#expect Morsel x1 fresh (96\.[5-9]|96\.8)%
+item replace entity {P} weapon.mainhand from entity {P} hotbar.2
+ds perish {P}
+#expect Cooked Morsel x1 fresh (97\.[89]|98\.[0-2])%
+item replace entity {P} weapon.mainhand from entity {P} hotbar.3
+ds perish {P}
+#expect Small Jerky x1 fresh 99\.[0-1]%
+item replace entity {P} weapon.mainhand from entity {P} hotbar.4
+ds perish {P}
+#expect Seeds x1 fresh 99\.[4-6]%
+// ---- Cooking on a campfire and drying on a rack: Morsel -> Cooked Morsel, Seeds -> Toasted Seeds, Morsel dries in DRY_FAST 480 DS s.
+clear {P}
+execute in dontstarve:islands run setblock {X+125} 76 {Z+3} dontstarve:campfire
+ds island current
+#sleep 2
+item replace entity {P} weapon.mainhand with dontstarve:smallmeat 1
+ds cookfire {P} {X+125} 76 {Z+3}
+#expect cooked smallmeat into cookedsmallmeat left 0
+clear {P} dontstarve:cookedsmallmeat 0
+#expect Found 1 matching
+item replace entity {P} weapon.mainhand with dontstarve:seeds 1
+ds cookfire {P} {X+125} 76 {Z+3}
+#expect cooked seeds into seeds_cooked left 0
+clear {P} dontstarve:seeds_cooked 0
+#expect Found 1 matching
+item replace entity {P} weapon.mainhand with dontstarve:butterflywings 1
+ds cookfire {P} {X+125} 76 {Z+3}
+#expect cannot cook butterflywings
+execute in dontstarve:islands run setblock {X+125} 76 {Z+3} minecraft:air
+ds island current
+clear {P}
+execute in dontstarve:islands run setblock {X+125} 76 {Z-8} dontstarve:meatrack
+ds island current
+#sleep 1
+item replace entity {P} weapon.mainhand with dontstarve:smallmeat 1
+ds dryer {X+125} 76 {Z-8} put {P}
+#expect rack took smallmeat slot 0
+ds dryer {X+125} 76 {Z-8} slot 0
+#expect rack slot 0 smallmeat drying (479|480)\.\d fresh 100\.0%
+execute in dontstarve:islands run setblock {X+125} 76 {Z-8} minecraft:air
+ds island current
+// Dusk and night follow: a creative player is not simulated, so the grue does not end the run.
+gamemode creative {P}
+// ---- Rabbit hole: the new hole creates its rabbit and, by day, lets it out at once (spawner Configure + ReleaseChild).
+execute in dontstarve:islands run setblock {X+130} 76 {Z+20} dontstarve:rabbit_hole
+ds island current
+#sleep 2
+ds rabbithole {X+130} 76 {Z+20} info
+#expect rabbithole outside pending=false queued=false
+execute in dontstarve:islands positioned {X+130} 76 {Z+20} if entity @e[type=dontstarve:rabbit,distance=..6]
+#expect Test passed
+execute in dontstarve:islands positioned {X+130} 76 {Z+20} run ds critter info @e[type=dontstarve:rabbit,distance=..8,limit=1]
+#expect rabbit look=normal mode=\w+ home=yes
+// Dusk: the rabbit goes home and is taken into the hole; the hole queues its next release.
+ds clock set 1 dusk 10
+#ds-wait 20
+ds rabbithole {X+130} 76 {Z+20} info
+#expect rabbithole inside pending=\w+ queued=true
+execute in dontstarve:islands positioned {X+130} 76 {Z+20} unless entity @e[type=dontstarve:rabbit,distance=..30]
+#expect Test passed
+// Dawn: the hole schedules the next outing in 60-180 DS s (pending); firing the spawner lets the rabbit out.
+ds clock set 1 day 10
+#sleep 1
+ds rabbithole {X+130} 76 {Z+20} info
+#expect rabbithole inside pending=true queued=false
+ds rabbithole {X+130} 76 {Z+20} fire
+#sleep 1
+execute in dontstarve:islands positioned {X+130} 76 {Z+20} if entity @e[type=dontstarve:rabbit,distance=..40]
+#expect Test passed
+// A rabbit killed outside is replaced after RABBIT_RESPAWN_TIME (1200 DS s): the hole waits (a pending spawn), then the spawner makes a new one.
+execute in dontstarve:islands run kill @e[type=dontstarve:rabbit,x={X+112},y=70,z={Z-30},dx=49,dy=30,dz=61]
+#sleep 2
+ds rabbithole {X+130} 76 {Z+20} info
+#expect rabbithole none pending=true
+ds rabbithole {X+130} 76 {Z+20} fire
+#sleep 1
+execute in dontstarve:islands positioned {X+130} 76 {Z+20} if entity @e[type=dontstarve:rabbit,distance=..40]
+#expect Test passed
+// Digging (rabbithole.lua dig_up): one shovel hit, an occupant is dropped as a rabbit.
+execute in dontstarve:islands run kill @e[type=dontstarve:rabbit,x={X+112},y=70,z={Z-30},dx=49,dy=30,dz=61]
+ds clock set 1 night 10
+execute in dontstarve:islands run setblock {X+120} 76 {Z+20} dontstarve:rabbit_hole
+ds island current
+#sleep 2
+ds rabbithole {X+120} 76 {Z+20} info
+#expect rabbithole inside pending=true queued=true
+execute in dontstarve:islands run tp {P} {X+120} 76 {Z+14}
+ds island current
+item replace entity {P} weapon.mainhand with dontstarve:shovel 1
+ds work {P} {X+120} 76 {Z+20}
+#expect finished dontstarve:rabbit_hole hits 1
+execute in dontstarve:islands if block {X+120} 76 {Z+20} minecraft:air
+#expect Test passed
+execute in dontstarve:islands positioned {X+120} 76 {Z+20} if entity @e[type=dontstarve:rabbit,distance=..4]
+#expect Test passed
+execute in dontstarve:islands run kill @e[type=dontstarve:rabbit,x={X+112},y=70,z={Z-30},dx=49,dy=30,dz=61]
+ds clock set 1 day 10
+clear {P}
+// ---- Fleeing: a homeless rabbit two blocks from the player runs away (here walled in a pit, so it keeps fleeing); out of sight it idles.
+execute in dontstarve:islands run tp {P} {X+130} 76 {Z+11}
+ds island current
+execute in dontstarve:islands run fill {X+129} 76 {Z+7} {X+131} 77 {Z+9} minecraft:stone
+execute in dontstarve:islands run fill {X+130} 76 {Z+8} {X+130} 77 {Z+8} minecraft:air
+execute in dontstarve:islands run summon dontstarve:rabbit {X+130}.5 76 {Z+8}.5
+#sleep 1
+execute in dontstarve:islands run ds critter info @e[type=dontstarve:rabbit,x={X+129},y=70,z={Z+7},dx=3,dy=30,dz=3,limit=1]
+#expect rabbit look=normal mode=fleeing home=no
+execute in dontstarve:islands run tp {P} {X+156} 76 {Z-28}
+ds island current
+#sleep 4
+execute in dontstarve:islands run ds critter info @e[type=dontstarve:rabbit,x={X+112},y=70,z={Z-30},dx=49,dy=30,dz=61,limit=1]
+#expect rabbit look=normal mode=idle home=no
+execute in dontstarve:islands run kill @e[type=dontstarve:rabbit,x={X+112},y=70,z={Z-30},dx=49,dy=30,dz=61]
+execute in dontstarve:islands run fill {X+129} 76 {Z+7} {X+131} 77 {Z+9} minecraft:air
+// ---- Attacked: the rabbits near a hurt one are told to go home (OnAttacked, "gohome").
+execute in dontstarve:islands run setblock {X+130} 76 {Z+20} minecraft:air
+ds island current
+execute in dontstarve:islands run kill @e[type=dontstarve:rabbit,x={X+112},y=70,z={Z-30},dx=49,dy=60,dz=61]
+#sleep 1
+execute in dontstarve:islands run tp {P} {X+156} 76 {Z+28}
+ds island current
+execute in dontstarve:islands run setblock {X+120} 76 {Z-20} dontstarve:rabbit_hole
+ds island current
+#sleep 1
+ds rabbithole {X+120} 76 {Z-20} release
+execute in dontstarve:islands positioned {X+120} 76 {Z-20} run tp @e[type=dontstarve:rabbit,distance=..4,limit=1] ~14 ~ ~
+execute in dontstarve:islands positioned {X+134} 76 {Z-20} run damage @e[type=dontstarve:rabbit,distance=..6,limit=1] 1 minecraft:generic
+#sleep 1
+execute in dontstarve:islands positioned {X+134} 76 {Z-20} run ds critter info @e[type=dontstarve:rabbit,distance=..12,limit=1]
+#expect rabbit look=normal mode=home home=yes
+#sleep 8
+ds rabbithole {X+120} 76 {Z-20} info
+#expect rabbithole inside
+execute in dontstarve:islands run setblock {X+120} 76 {Z-20} minecraft:air
+ds island current
+// ---- Beardlings: a player at or below 40 % sanity (80 of 200) sees the black rabbit and kills it for beardling loot.
+gamemode survival {P}
+execute in dontstarve:islands run tp {P} {X+130} 76 {Z}
+ds island current
+execute in dontstarve:islands run summon dontstarve:rabbit {X+130} 76 {Z+6} {NoAI:1b}
+ds stats {P} set sanity 120
+#sleep 1
+execute in dontstarve:islands run ds critter info @e[type=dontstarve:rabbit,x={X+112},y=70,z={Z-30},dx=49,dy=30,dz=61,limit=1]
+#expect rabbit look=normal
+ds stats {P} set sanity 80
+#sleep 1
+execute in dontstarve:islands run ds critter info @e[type=dontstarve:rabbit,x={X+112},y=70,z={Z-30},dx=49,dy=30,dz=61,limit=1]
+#expect rabbit look=beardling
+// The beardling drains sanity by day (-SANITYAURA_MED 0.667 per DS s at distance 1, falling with distance squared; 6 blocks away).
+ds stats {P} set sanity 80
+#ds-wait 30
+ds stats {P}
+#expect sanity (7[0-9]\.\d+)
+ds stats {P} set sanity 0
+execute in dontstarve:islands run kill @e[type=item,x={X+112},y=70,z={Z-30},dx=49,dy=60,dz=61]
+execute in dontstarve:islands run damage @e[type=dontstarve:rabbit,x={X+112},y=70,z={Z-30},dx=49,dy=30,dz=61,limit=1] 100 minecraft:player_attack by {P}
+#sleep 2
+execute in dontstarve:islands if entity @e[type=item,x={X+112},y=70,z={Z-30},dx=49,dy=30,dz=61,nbt={Item:{id:"dontstarve:smallmeat"}}]
+#expect Test failed
+execute in dontstarve:islands if entity @e[type=item,x={X+112},y=70,z={Z-30},dx=49,dy=60,dz=61]
+#expect Test passed
+execute in dontstarve:islands run kill @e[type=item,x={X+112},y=70,z={Z-30},dx=49,dy=60,dz=61]
+// A sane killer gets the plain rabbit loot: a morsel and nothing of the beardling set.
+ds stats {P} set sanity 200
+execute in dontstarve:islands run summon dontstarve:rabbit {X+130} 76 {Z+6} {NoAI:1b}
+#sleep 1
+execute in dontstarve:islands run damage @e[type=dontstarve:rabbit,x={X+112},y=70,z={Z-30},dx=49,dy=60,dz=61,limit=1] 100 minecraft:player_attack by {P}
+#sleep 2
+execute in dontstarve:islands if entity @e[type=item,x={X+112},y=70,z={Z-30},dx=49,dy=60,dz=61,nbt={Item:{id:"dontstarve:smallmeat"}}]
+#expect Test passed
+execute in dontstarve:islands if entity @e[type=item,x={X+112},y=70,z={Z-30},dx=49,dy=60,dz=61,nbt={Item:{id:"dontstarve:beardhair"}}]
+#expect Test failed
+execute in dontstarve:islands run kill @e[type=item,x={X+112},y=70,z={Z-30},dx=49,dy=60,dz=61]
+gamemode creative {P}
+// ---- Winter: rabbits are white.
+ds clock set 22 day 100
+execute in dontstarve:islands run summon dontstarve:rabbit {X+130} 76 {Z+6} {NoAI:1b}
+#sleep 1
+execute in dontstarve:islands run ds critter info @e[type=dontstarve:rabbit,x={X+112},y=70,z={Z-30},dx=49,dy=60,dz=61,limit=1]
+#expect rabbit look=winter
+execute in dontstarve:islands run kill @e[type=dontstarve:rabbit,x={X+112},y=70,z={Z-30},dx=49,dy=60,dz=61]
+// ---- Birds: the Redbird on the meadow (Snowbird in winter), the crow on bare ground; it glides in from 15 blocks up and lands.
+execute in dontstarve:islands run tp {P} {X+125} 76 {Z+10}
+ds island current
+#sleep 1
+ds critter spawn birds {P}
+#expect bird robin_winter gliding
+execute in dontstarve:islands run ds critter info @e[type=dontstarve:robin_winter,x={X+112},y=70,z={Z-30},dx=49,dy=60,dz=61,limit=1]
+#expect robin_winter state=fly_in
+#sleep 3
+execute in dontstarve:islands run ds critter info @e[type=dontstarve:robin_winter,x={X+112},y=70,z={Z-30},dx=49,dy=60,dz=61,limit=1]
+#expect (robin_winter state=(landed|takeoff|fly_away)|no critters)
+execute in dontstarve:islands run kill @e[type=dontstarve:robin_winter,x={X+112},y=70,z={Z-30},dx=49,dy=60,dz=61]
+ds clock set 1 day 100
+ds critter spawn birds {P}
+#expect bird robin gliding
+#sleep 4
+execute in dontstarve:islands run ds critter info @e[type=dontstarve:robin,x={X+112},y=70,z={Z-30},dx=49,dy=60,dz=61,limit=1]
+#expect robin state=landed
+// Threats: a player within 5 blocks sends it up; it is gone 2 s later.
+tick freeze
+execute in dontstarve:islands run tp {P} @e[type=dontstarve:robin,x={X+112},y=70,z={Z-30},dx=49,dy=60,dz=61,limit=1]
+tick step 12
+#sleep 1.5
+execute in dontstarve:islands run ds critter info @e[type=dontstarve:robin,x={X+112},y=70,z={Z-30},dx=49,dy=60,dz=61,limit=1]
+#expect robin state=(takeoff|fly_away)
+tick unfreeze
+#sleep 4
+execute in dontstarve:islands unless entity @e[type=dontstarve:robin,x={X+112},y=70,z={Z-30},dx=49,dy=60,dz=61]
+#expect Test passed
+execute in dontstarve:islands run tp {P} {X+158} 76 {Z}
+ds island current
+#sleep 1
+ds critter spawn birds {P}
+#expect bird crow gliding
+#sleep 2
+execute in dontstarve:islands run kill @e[type=dontstarve:crow,x={X+112},y=70,z={Z-30},dx=49,dy=60,dz=61]
+// Seeds on the ground lure the bird: it lands on them and eats one (stack of 1 is gone).
+execute in dontstarve:islands run tp {P} {X+125} 76 {Z+20}
+ds island current
+execute in dontstarve:islands run summon item {X+125} 76 {Z-5} {Item:{id:"dontstarve:seeds",count:1}}
+#sleep 2
+ds critter spawn birdat {X+125} 76 {Z+3} robin
+#expect bird robin gliding
+#sleep 3
+execute in dontstarve:islands positioned {X+125} 76 {Z-5} if entity @e[type=dontstarve:robin,distance=..3]
+#expect Test passed
+#sleep 30
+execute in dontstarve:islands unless entity @e[type=item,x={X+112},y=70,z={Z-30},dx=49,dy=60,dz=61,nbt={Item:{id:"dontstarve:seeds"}}]
+#expect Test passed
+execute in dontstarve:islands run kill @e[type=!minecraft:player,x={X+112},y=70,z={Z-30},dx=49,dy=60,dz=61]
+// Natural spawning: by day a bird lands near the player within the first BIRD_SPAWN_DELAY; at night none do and the landed ones leave.
+execute in dontstarve:islands run tp {P} {X+125} 76 {Z}
+ds island current
+ds critter spawned reset
+ds critter spawners on
+#ds-wait 40
+ds critter spawned
+#expect spawned birds [1-9]
+ds critter spawn birds {P} robin
+#sleep 2
+ds clock set 1 night 10
+ds critter spawned reset
+#ds-wait 6
+execute in dontstarve:islands unless entity @e[type=dontstarve:robin,x={X+112},y=70,z={Z-30},dx=49,dy=60,dz=61]
+#expect Test passed
+#ds-wait 40
+ds critter spawned
+#expect spawned birds 0
+// (fill, not setblock: a setblock reply carries coordinates that would recapture {X}/{Z}.)
+// ---- Butterflies: they appear on flowers more than 6 blocks from the player by day (not in winter), pollinate flower after flower and go home at dusk.
+ds critter spawners off
+execute in dontstarve:islands run kill @e[type=!minecraft:player,x={X+112},y=70,z={Z-30},dx=49,dy=60,dz=61]
+ds clock set 1 day 100
+execute in dontstarve:islands run fill {X+135} 76 {Z+4} {X+135} 76 {Z+4} dontstarve:flower[variant=1]
+execute in dontstarve:islands run fill {X+137} 76 {Z+5} {X+137} 76 {Z+5} dontstarve:flower[variant=2]
+execute in dontstarve:islands run fill {X+139} 76 {Z+4} {X+139} 76 {Z+4} dontstarve:flower[variant=3]
+execute in dontstarve:islands run fill {X+141} 76 {Z+6} {X+141} 76 {Z+6} dontstarve:flower[variant=4]
+execute in dontstarve:islands run fill {X+136} 76 {Z+8} {X+136} 76 {Z+8} dontstarve:flower[variant=5]
+execute in dontstarve:islands run fill {X+138} 76 {Z+9} {X+138} 76 {Z+9} dontstarve:flower[variant=6]
+execute in dontstarve:islands run fill {X+140} 76 {Z+8} {X+140} 76 {Z+8} dontstarve:flower[variant=7]
+execute in dontstarve:islands run fill {X+142} 76 {Z+3} {X+142} 76 {Z+3} dontstarve:flower[variant=8]
+ds island current
+ds critter spawn butterfly {P}
+#expect butterfly spawned
+#sleep 1
+execute in dontstarve:islands run ds critter info @e[type=dontstarve:butterfly,x={X+112},y=70,z={Z-30},dx=49,dy=60,dz=61,limit=1]
+#expect butterfly mode=\w+ flowers=[1-9]
+ds critter spawn butterfly {P}
+ds critter spawn butterfly {P}
+#ds-wait 8
+execute in dontstarve:islands run ds critter info @e[type=dontstarve:butterfly,x={X+112},y=70,z={Z-30},dx=49,dy=60,dz=61]
+#expect butterfly mode=\w+ flowers=[2-9]
+// Dusk: they fly to a flower and are gone.
+ds clock set 1 dusk 10
+#ds-wait 20
+execute in dontstarve:islands unless entity @e[type=dontstarve:butterfly,x={X+112},y=70,z={Z-30},dx=49,dy=60,dz=61]
+#expect Test passed
+// The timer spawns butterflies by day, none in winter.
+ds clock set 1 day 100
+ds critter spawned reset
+ds critter spawners on
+#ds-wait 30
+ds critter spawned
+#expect spawned birds \d+ butterflies [1-9]
+execute in dontstarve:islands run kill @e[type=!minecraft:player,x={X+112},y=70,z={Z-30},dx=49,dy=60,dz=61]
+ds clock set 22 day 100
+ds critter spawned reset
+#ds-wait 30
+ds critter spawned
+#expect butterflies 0
+ds critter spawners off
+execute in dontstarve:islands run forceload remove all

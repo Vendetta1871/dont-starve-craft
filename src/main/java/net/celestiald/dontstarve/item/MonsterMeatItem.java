@@ -27,6 +27,7 @@ public class MonsterMeatItem extends DSFoodItem {
     public MonsterMeatItem(Properties properties, Edible edible, float perishTime) {
         super(properties, edible, perishTime, () -> net.celestiald.dontstarve.init.DSItems.SPOILED_FOOD.get());
         this.edible = edible;
+        foodType(FoodType.MEAT);
     }
 
     @Override

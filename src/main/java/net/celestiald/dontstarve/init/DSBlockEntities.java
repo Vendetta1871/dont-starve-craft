@@ -27,6 +27,11 @@ public final class DSBlockEntities {
                     () -> BlockEntityType.Builder.of(SpiderDenBlock.SpiderDenBlockEntity::new,
                             DSBlocks.SPIDER_DEN.get()).build(null));
 
+    public static final Supplier<BlockEntityType<net.celestiald.dontstarve.world.RabbitHoleBlock.RabbitHoleBlockEntity>> RABBIT_HOLE =
+            BLOCK_ENTITIES.register("rabbit_hole",
+                    () -> BlockEntityType.Builder.of(net.celestiald.dontstarve.world.RabbitHoleBlock.RabbitHoleBlockEntity::new,
+                            DSBlocks.RABBIT_HOLE.get()).build(null));
+
     public static final Supplier<BlockEntityType<net.celestiald.dontstarve.fire.FueledFireBlockEntity>> FUELED_FIRE =
             BLOCK_ENTITIES.register("fueled_fire",
                     () -> BlockEntityType.Builder.of(net.celestiald.dontstarve.fire.FueledFireBlockEntity::new,
@@ -41,6 +46,21 @@ public final class DSBlockEntities {
             BLOCK_ENTITIES.register("icebox",
                     () -> BlockEntityType.Builder.of(net.celestiald.dontstarve.storage.IceboxBlockEntity::new,
                             DSBlocks.ICEBOX.get()).build(null));
+
+    public static final Supplier<BlockEntityType<net.celestiald.dontstarve.world.PigHouseBlock.PigHouseBlockEntity>> PIG_HOUSE =
+            BLOCK_ENTITIES.register("pig_house",
+                    () -> BlockEntityType.Builder.of(net.celestiald.dontstarve.world.PigHouseBlock.PigHouseBlockEntity::new,
+                            DSBlocks.PIGHOUSE.get()).build(null));
+
+    public static final Supplier<BlockEntityType<net.celestiald.dontstarve.hive.BeeHiveBlock.BeeHiveBlockEntity>> BEEHIVE =
+            BLOCK_ENTITIES.register("beehive",
+                    () -> BlockEntityType.Builder.of(net.celestiald.dontstarve.hive.BeeHiveBlock.BeeHiveBlockEntity::new,
+                            DSBlocks.BEEHIVE.get(), DSBlocks.WASPHIVE.get()).build(null));
+
+    public static final Supplier<BlockEntityType<net.celestiald.dontstarve.hive.BeeBoxBlock.BeeBoxBlockEntity>> BEEBOX =
+            BLOCK_ENTITIES.register("beebox",
+                    () -> BlockEntityType.Builder.of(net.celestiald.dontstarve.hive.BeeBoxBlock.BeeBoxBlockEntity::new,
+                            DSBlocks.BEEBOX.get()).build(null));
 
     private DSBlockEntities() {
     }

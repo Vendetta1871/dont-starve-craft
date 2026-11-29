@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "minecraft:block/bee_nest_top",
+    "side": "minecraft:block/bee_nest_side"
+  }
+}

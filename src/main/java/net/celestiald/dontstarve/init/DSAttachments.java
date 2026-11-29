@@ -79,6 +79,12 @@ public final class DSAttachments {
                     .serialize(Codec.BOOL)
                     .build());
 
+    /** Chunk data: the wildlife of this chunk (beefalo herds, the Pig King) has been placed (IslandWildlife). */
+    public static final Supplier<AttachmentType<Boolean>> WILDLIFE_SPAWNED = ATTACHMENTS.register("wildlife_spawned",
+            () -> AttachmentType.builder(() -> false)
+                    .serialize(Codec.BOOL)
+                    .build());
+
     private DSAttachments() {
     }
 }

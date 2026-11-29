@@ -1,5 +1,13 @@
 {
   "variants": {
-    "": { "model": "dontstarve:block/spider_den" }
+    "stage=1": {
+      "model": "dontstarve:block/spider_den"
+    },
+    "stage=2": {
+      "model": "dontstarve:block/spider_den_2"
+    },
+    "stage=3": {
+      "model": "dontstarve:block/spider_den_3"
+    }
   }
 }

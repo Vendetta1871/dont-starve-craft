@@ -134,6 +134,52 @@ public final class DSBlocks {
                             .strength(2.0F, 4.0F)
                             .sound(SoundType.WOOL)));
 
+    /** Pig House (prefabs/pighouse.lua): wooden, hammered in 4 hits, medium burnable; lit while a pig sleeps inside. */
+    public static final DeferredBlock<net.celestiald.dontstarve.world.PigHouseBlock> PIGHOUSE =
+            BLOCKS.register("pighouse", () -> new net.celestiald.dontstarve.world.PigHouseBlock(
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.WOOD)
+                            .strength(2.0F, 6.0F)
+                            .sound(SoundType.WOOD)
+                            .lightLevel(state -> state.getValue(net.celestiald.dontstarve.world.PigHouseBlock.LIT) ? 5 : 0)
+                            .pushReaction(PushReaction.BLOCK)));
+
+    /** Beehive (prefabs/beehive.lua): wild bees; has health, no workable. */
+    public static final DeferredBlock<net.celestiald.dontstarve.hive.BeeHiveBlock> BEEHIVE =
+            BLOCKS.register("beehive", () -> new net.celestiald.dontstarve.hive.BeeHiveBlock(
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.COLOR_YELLOW)
+                            .strength(2.0F, 4.0F)
+                            .sound(SoundType.WOOD), false));
+
+    /** Killer Bee Hive (prefabs/wasphive.lua). */
+    public static final DeferredBlock<net.celestiald.dontstarve.hive.BeeHiveBlock> WASPHIVE =
+            BLOCKS.register("wasphive", () -> new net.celestiald.dontstarve.hive.BeeHiveBlock(
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.COLOR_ORANGE)
+                            .strength(2.0F, 4.0F)
+                            .sound(SoundType.WOOD), true));
+
+    /** Bee Box (prefabs/beebox.lua): wooden, hammered in 4 hits, medium burnable. */
+    public static final DeferredBlock<net.celestiald.dontstarve.hive.BeeBoxBlock> BEEBOX =
+            BLOCKS.register("beebox", () -> new net.celestiald.dontstarve.hive.BeeBoxBlock(
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.WOOD)
+                            .strength(2.0F, 6.0F)
+                            .sound(SoundType.WOOD)
+                            .pushReaction(PushReaction.BLOCK)));
+
+    /** Rabbit Hole (DST "rabbithole"): a flat, walkable decal that keeps one rabbit. */
+    public static final DeferredBlock<net.celestiald.dontstarve.world.RabbitHoleBlock> RABBIT_HOLE =
+            BLOCKS.register("rabbit_hole", () -> new net.celestiald.dontstarve.world.RabbitHoleBlock(
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.DIRT)
+                            .strength(0.5F)
+                            .noCollission()
+                            .noOcclusion()
+                            .pushReaction(PushReaction.DESTROY)
+                            .sound(SoundType.GRAVEL)));
+
     // DST evergreens (prefabs/evergreens.lua): trunk (state = growable stage), crown, burnt tree and stump
     // for the normal and the lumpy ("sparse") build; saplings planted from pinecones (planted_tree.lua).
     public static final DeferredBlock<net.celestiald.dontstarve.world.EvergreenBlock> EVERGREEN =

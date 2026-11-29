@@ -1,0 +1,493 @@
+// PLAYER: DST herds and pigs (prefabs/beefalo.lua, babybeefalo.lua, beefaloherd.lua, pigman.lua, pighouse.lua,
+// pigking.lua, meats.lua, poop.lua, beefalowool.lua, pigskin.lua; components herd, mood, beard, spawner,
+// werebeast, trader, follower): the meat foods, the Pig King's trade, beefalo (herd, retaliation, mating
+// season, babies, sleep, shaving and wool regrowth, manure), pigs (befriending, loyalty, werepig, sleep,
+// shared targets), pig houses (day/night, lights, hammer, fire) and the worldgen of island 921.
+#wait-player {P} 180
+gamemode survival {P}
+ds hound pause on
+// ---- Worldgen: one Pig King, two beefalo herds (3..5 each) and a pig village of 3..6 houses per island.
+ds island goto 921
+ds island current
+execute in dontstarve:islands run forceload add {X-112} {Z-112} {X+112} {Z+112}
+#sleep 15
+ds wildlife check 921
+#expect wildlife island 921 herds [2-9] king 1 beefalo ([6-9]|10) pighouses (\d) sites \2 beefalosites ([6-9]|10)
+ds wildlife house 921
+#expect pighouse at \[
+ds pighouse info {X} {Y} {Z}
+#expect pighouse occupied (true|false) child true respawn -1
+execute in dontstarve:islands positioned {X} {Y} {Z} if entity @e[type=dontstarve:pigman,distance=..20]
+#expect Test passed
+execute in dontstarve:islands run forceload remove all
+// ---- Registry.
+ds island goto 922
+ds check item dontstarve:meat
+#expect OK item
+ds check item dontstarve:cookedmeat
+#expect OK item
+ds check item dontstarve:meat_dried
+#expect OK item
+ds check item dontstarve:poop
+#expect OK item
+ds check item dontstarve:beefalowool
+#expect OK item
+ds check item dontstarve:horn
+#expect OK item
+ds check item dontstarve:pigskin
+#expect OK item
+ds check block dontstarve:pighouse
+#expect OK block
+ds check dsrecipe pighouse
+#expect OK dsrecipe pighouse
+ds codex {P}
+#expect read the Codex Umbra
+#sleep 3
+ds clock set 1 day 100
+ds island current
+// A wide clearing; the player waits at its west end, the animals stay 25 blocks away.
+execute in dontstarve:islands run fill {X+8} 76 {Z-18} {X+46} 96 {Z+18} minecraft:air
+execute in dontstarve:islands run fill {X+8} 75 {Z-18} {X+46} 75 {Z+18} minecraft:stone
+execute in dontstarve:islands run kill @e[type=item,x={X+8},y=70,z={Z-18},dx=40,dy=27,dz=40]
+execute in dontstarve:islands run tp {P} {X+10} 76 {Z-14} 0 30
+#sleep 3
+ds island current
+// The island's own wildlife (herds, king, village pigs) would join or disturb the herds below: clear it.
+execute in dontstarve:islands run kill @e[type=dontstarve:beefalo]
+execute in dontstarve:islands run kill @e[type=dontstarve:pigking]
+execute in dontstarve:islands run kill @e[type=dontstarve:pigman]
+clear {P}
+// ---- Loot: beefalo 4 meat + 3 wool + horn 33 %, pig one of meat (3) / pig skin (1), werepig meat x2 + skin.
+loot give {P} loot dontstarve:entities/beefalo
+loot give {P} loot dontstarve:entities/beefalo
+loot give {P} loot dontstarve:entities/beefalo
+loot give {P} loot dontstarve:entities/beefalo
+loot give {P} loot dontstarve:entities/beefalo
+loot give {P} loot dontstarve:entities/beefalo
+loot give {P} loot dontstarve:entities/beefalo
+loot give {P} loot dontstarve:entities/beefalo
+loot give {P} loot dontstarve:entities/beefalo
+loot give {P} loot dontstarve:entities/beefalo
+loot give {P} loot dontstarve:entities/beefalo
+loot give {P} loot dontstarve:entities/beefalo
+loot give {P} loot dontstarve:entities/beefalo
+loot give {P} loot dontstarve:entities/beefalo
+loot give {P} loot dontstarve:entities/beefalo
+loot give {P} loot dontstarve:entities/beefalo
+loot give {P} loot dontstarve:entities/beefalo
+loot give {P} loot dontstarve:entities/beefalo
+loot give {P} loot dontstarve:entities/beefalo
+loot give {P} loot dontstarve:entities/beefalo
+loot give {P} loot dontstarve:entities/beefalo
+loot give {P} loot dontstarve:entities/beefalo
+loot give {P} loot dontstarve:entities/beefalo
+loot give {P} loot dontstarve:entities/beefalo
+clear {P} dontstarve:meat 0
+#expect Found 96 matching
+clear {P} dontstarve:beefalowool 0
+#expect Found 72 matching
+clear {P} dontstarve:horn 0
+#expect Found ([1-9]|1\d|2[0-3]) matching
+clear {P}
+loot give {P} loot dontstarve:entities/pigman
+loot give {P} loot dontstarve:entities/pigman
+loot give {P} loot dontstarve:entities/pigman
+loot give {P} loot dontstarve:entities/pigman
+loot give {P} loot dontstarve:entities/pigman
+loot give {P} loot dontstarve:entities/pigman
+loot give {P} loot dontstarve:entities/pigman
+loot give {P} loot dontstarve:entities/pigman
+loot give {P} loot dontstarve:entities/pigman
+loot give {P} loot dontstarve:entities/pigman
+loot give {P} loot dontstarve:entities/pigman
+loot give {P} loot dontstarve:entities/pigman
+loot give {P} loot dontstarve:entities/pigman
+loot give {P} loot dontstarve:entities/pigman
+loot give {P} loot dontstarve:entities/pigman
+loot give {P} loot dontstarve:entities/pigman
+loot give {P} loot dontstarve:entities/pigman
+loot give {P} loot dontstarve:entities/pigman
+loot give {P} loot dontstarve:entities/pigman
+loot give {P} loot dontstarve:entities/pigman
+loot give {P} loot dontstarve:entities/pigman
+loot give {P} loot dontstarve:entities/pigman
+loot give {P} loot dontstarve:entities/pigman
+loot give {P} loot dontstarve:entities/pigman
+loot give {P} loot dontstarve:entities/pigman
+loot give {P} loot dontstarve:entities/pigman
+loot give {P} loot dontstarve:entities/pigman
+loot give {P} loot dontstarve:entities/pigman
+loot give {P} loot dontstarve:entities/pigman
+loot give {P} loot dontstarve:entities/pigman
+clear {P} dontstarve:meat 0
+#expect Found ([1-9]|[12]\d) matching
+clear {P} dontstarve:pigskin 0
+#expect Found ([1-9]|[12]\d) matching
+clear {P}
+loot give {P} loot dontstarve:entities/werepig
+clear {P} dontstarve:meat 0
+#expect Found 2 matching
+clear {P} dontstarve:pigskin 0
+#expect Found 1 matching
+clear {P}
+// ---- Meat (meats.lua): hunger 25, health 1 / 3 / 20, sanity -10 / 0 / +15.
+ds stats {P} set hunger 50
+ds stats {P} set sanity 100
+item replace entity {P} weapon.mainhand with dontstarve:meat 1
+ds eat {P}
+#expect health \d+\.\d+ hunger (74\.9\d|75\.00) sanity (90\.00|89\.9\d)
+ds stats {P} set hunger 50
+item replace entity {P} weapon.mainhand with dontstarve:cookedmeat 1
+ds eat {P}
+#expect hunger (74\.9\d|75\.00) sanity (9\d\.\d+|100\.00)
+ds stats {P} set hunger 50
+ds stats {P} set sanity 50
+item replace entity {P} weapon.mainhand with dontstarve:meat_dried 1
+ds eat {P}
+#expect hunger (74\.9\d|75\.00) sanity (64\.9\d|65\.00)
+clear {P}
+// ---- Cooking (cookable: meat -> cookedmeat), fuel (poop and beefalo wool MED_FUEL 45, pig skin no fuel).
+execute in dontstarve:islands run setblock {X+22} 76 {Z+8} dontstarve:campfire
+ds island current
+#sleep 2
+item replace entity {P} weapon.mainhand with dontstarve:meat 2
+ds cookfire {P} {X+22} 76 {Z+8}
+#expect cooked meat into cookedmeat left 1
+ds cookfire {P} {X+22} 76 {Z+8}
+#expect cooked meat into cookedmeat left 0
+clear {P} dontstarve:cookedmeat 0
+#expect Found 2 matching
+item replace entity {P} weapon.mainhand with dontstarve:cookedmeat 1
+ds cookfire {P} {X+22} 76 {Z+8}
+#expect cannot cook cookedmeat
+item replace entity {P} weapon.mainhand with dontstarve:meat_dried 1
+ds cookfire {P} {X+22} 76 {Z+8}
+#expect cannot cook meat_dried
+ds fire fuel {X+22} 76 {Z+8} set 100
+item replace entity {P} weapon.mainhand with dontstarve:poop 3
+ds fire feed {P} {X+22} 76 {Z+8}
+#expect fuel 14[45]\.\d section 3 .* left 2
+ds fire fuel {X+22} 76 {Z+8} set 100
+item replace entity {P} weapon.mainhand with dontstarve:beefalowool 2
+ds fire feed {P} {X+22} 76 {Z+8}
+#expect fuel 14[45]\.\d section 3 .* left 1
+item replace entity {P} weapon.mainhand with dontstarve:pigskin 2
+ds fire feed {P} {X+22} 76 {Z+8}
+#expect not fuel for campfire
+execute in dontstarve:islands run setblock {X+22} 76 {Z+8} minecraft:air
+ds island current
+clear {P}
+// ---- Drying Rack: meat dries in DRY_MED 960 DS s and does not perish on the rack.
+execute in dontstarve:islands run setblock {X+26} 76 {Z+8} dontstarve:meatrack
+ds island current
+#sleep 1
+item replace entity {P} weapon.mainhand with dontstarve:meat 1
+ds dryer {X+26} 76 {Z+8} put {P}
+#expect rack took meat slot 0
+ds dryer {X+26} 76 {Z+8} slot 0
+#expect rack slot 0 meat drying (959|960)\.\d fresh 100\.0%
+#ds-wait 100
+ds dryer {X+26} 76 {Z+8} slot 0
+#expect rack slot 0 meat drying (85[89]|860)\.\d fresh 100\.0%
+execute in dontstarve:islands run setblock {X+26} 76 {Z+8} minecraft:air
+ds island current
+clear {P}
+// ---- Perish times: PERISH_FAST 2880, PERISH_MED 4800, PERISH_PRESERVED 9600 (144 DS s cost 5 / 3 / 1.5 %).
+item replace entity {P} hotbar.1 with dontstarve:meat 1
+item replace entity {P} hotbar.2 with dontstarve:cookedmeat 1
+item replace entity {P} hotbar.3 with dontstarve:meat_dried 1
+ds stats {P} set hunger 150
+#ds-wait 144
+item replace entity {P} weapon.mainhand from entity {P} hotbar.1
+ds perish {P}
+#expect Meat x1 fresh (94\.[5-9]|95\.[0-3])%
+item replace entity {P} weapon.mainhand from entity {P} hotbar.2
+ds perish {P}
+#expect Cooked Meat x1 fresh (96\.[5-9]|97\.[0-3])%
+item replace entity {P} weapon.mainhand from entity {P} hotbar.3
+ds perish {P}
+#expect Jerky x1 fresh (98\.[2-9]|99\.[0-3])%
+clear {P}
+// ---- Pig King: gold nuggets for anything with a goldvalue (meat 1, pig skin 1, gold nugget 1), the rest is refused;
+// indestructible.
+execute in dontstarve:islands run summon dontstarve:pigking {X+30} 76 {Z-8}
+ds island current
+#sleep 1
+item replace entity {P} weapon.mainhand with dontstarve:meat 3
+ds pigking trade {P}
+#expect pigking accepted gold 1
+#sleep 2
+execute in dontstarve:islands positioned {X+30} 76 {Z-8} if entity @e[type=item,distance=..14,nbt={Item:{id:"minecraft:gold_nugget"}}]
+#expect Test passed
+item replace entity {P} weapon.mainhand with dontstarve:monstermeat 1
+ds pigking trade {P}
+#expect pigking refused gold 0
+item replace entity {P} weapon.mainhand with dontstarve:pigskin 1
+ds pigking trade {P}
+#expect pigking accepted gold 1
+item replace entity {P} weapon.mainhand with minecraft:rotten_flesh 1
+ds pigking trade {P}
+#expect pigking refused gold 0
+clear {P}
+execute in dontstarve:islands positioned {X+30} 76 {Z-8} run damage @e[type=dontstarve:pigking,limit=1,sort=nearest] 500 minecraft:generic
+execute in dontstarve:islands positioned {X+30} 76 {Z-8} if entity @e[type=dontstarve:pigking,distance=..3]
+#expect Test passed
+execute in dontstarve:islands run kill @e[type=dontstarve:pigking,x={X+30},y=70,z={Z-8},distance=..10]
+execute in dontstarve:islands run kill @e[type=item,x={X+8},y=70,z={Z-18},dx=40,dy=27,dz=40]
+// The island's natural mobs (spiders, rabbits, birds, bees ...) in the clearing would be mood targets too: clear them.
+execute in dontstarve:islands run kill @e[type=!minecraft:player,type=!minecraft:item,x={X+8},y=70,z={Z-18},dx=40,dy=27,dz=36]
+// ---- Beefalo herd: three beefalo found a herd after 8 s (herdmember.lua) and gather around it.
+execute in dontstarve:islands run summon dontstarve:beefalo {X+36} 76 {Z}
+execute in dontstarve:islands run summon dontstarve:beefalo {X+38} 76 {Z+1}
+execute in dontstarve:islands run summon dontstarve:beefalo {X+34} 76 {Z-1}
+ds island current
+#sleep 12
+execute in dontstarve:islands positioned {X+36} 76 {Z} run ds beefalo info @e[type=dontstarve:beefalo,limit=1,sort=nearest]
+#expect beefalo herd [1-9]\d* mood false wool 3 asleep false baby false stage -1 members 3 herds [1-9]\d* target none health 133\.\d
+// Retaliation: hit by a creature one beefalo shares its target with the others (BEEFALO OnAttacked ShareTarget 30).
+execute in dontstarve:islands run summon minecraft:armor_stand {X+28} 76 {Z+6}
+ds island current
+// Frozen ticks: the passive regeneration (every 10 s) must not heal the hit before it is read back.
+tick freeze
+execute in dontstarve:islands positioned {X+34} 76 {Z-1} run damage @e[type=dontstarve:beefalo,limit=1,sort=nearest] 1 minecraft:mob_attack by @e[type=minecraft:armor_stand,limit=1,sort=nearest]
+execute in dontstarve:islands positioned {X+34} 76 {Z-1} run ds beefalo info @e[type=dontstarve:beefalo,limit=1,sort=nearest]
+#expect target armor_stand health 132\.\d
+execute in dontstarve:islands positioned {X+38} 76 {Z+1} run ds beefalo info @e[type=dontstarve:beefalo,limit=1,sort=nearest]
+#expect target armor_stand
+tick unfreeze
+#sleep 8
+execute in dontstarve:islands run kill @e[type=minecraft:armor_stand]
+// Not in mood: a creature next to a beefalo is left alone; in mood (mating season) the beefalo go for it.
+execute in dontstarve:islands positioned {X+36} 76 {Z} as @e[type=dontstarve:beefalo,limit=1,sort=nearest] at @s run summon minecraft:armor_stand ~2 ~ ~ {Invulnerable:1b}
+ds island current
+#sleep 3
+execute in dontstarve:islands positioned {X+36} 76 {Z} run ds beefalo info @e[type=dontstarve:beefalo,limit=1,sort=nearest]
+#expect mood false .* target none
+ds beefalo heat on
+#expect beefalo mood on herds [1-9]
+#sleep 3
+execute in dontstarve:islands positioned {X+36} 76 {Z} run ds beefalo info @e[type=dontstarve:beefalo,limit=1,sort=nearest]
+#expect mood true .* target armor_stand
+execute in dontstarve:islands run kill @e[type=minecraft:armor_stand]
+// In mood a baby is born into the herd and grows through baby, toddler, teen into a beefalo of the same herd.
+execute in dontstarve:islands positioned {X+36} 76 {Z} run ds beefalo baby @e[type=dontstarve:beefalo,limit=1,sort=nearest]
+#expect baby beefalo born herd [1-9]
+execute in dontstarve:islands positioned {X+36} 76 {Z} run ds beefalo info @e[type=dontstarve:babybeefalo,limit=1,sort=nearest]
+#expect wool 3 asleep false baby true stage 0 members 4 .* health 40\.0
+execute in dontstarve:islands positioned {X+36} 76 {Z} run ds beefalo grow @e[type=dontstarve:babybeefalo,limit=1,sort=nearest]
+#expect baby stage 1
+execute in dontstarve:islands positioned {X+36} 76 {Z} run ds beefalo grow @e[type=dontstarve:babybeefalo,limit=1,sort=nearest]
+#expect baby stage 2
+execute in dontstarve:islands positioned {X+36} 76 {Z} run ds beefalo grow @e[type=dontstarve:babybeefalo,limit=1,sort=nearest]
+#expect baby grew up
+execute in dontstarve:islands positioned {X+36} 76 {Z} if entity @e[type=dontstarve:babybeefalo,distance=..40]
+#expect Test failed
+execute in dontstarve:islands positioned {X+36} 76 {Z} run ds beefalo info @e[type=dontstarve:beefalo,limit=1,sort=nearest]
+#expect members 4
+ds beefalo heat off
+#expect beefalo mood off
+#sleep 2
+execute in dontstarve:islands positioned {X+36} 76 {Z} run ds beefalo info @e[type=dontstarve:beefalo,limit=1,sort=nearest]
+#expect mood false
+// ---- Manure: dropped on demand and by itself every 40..100 DS s.
+execute in dontstarve:islands positioned {X+36} 76 {Z} run ds beefalo poop @e[type=dontstarve:beefalo,limit=1,sort=nearest]
+#expect beefalo dropped poop
+execute in dontstarve:islands positioned {X+36} 76 {Z} if entity @e[type=item,distance=..16,nbt={Item:{id:"dontstarve:poop"}}]
+#expect Test passed
+execute in dontstarve:islands run kill @e[type=item,x={X+8},y=70,z={Z-18},dx=40,dy=27,dz=40]
+#ds-wait 110
+execute in dontstarve:islands positioned {X+36} 76 {Z} if entity @e[type=item,distance=..30,nbt={Item:{id:"dontstarve:poop"}}]
+#expect Test passed
+execute in dontstarve:islands run kill @e[type=item,x={X+8},y=70,z={Z-18},dx=40,dy=27,dz=40]
+// ---- Sleep and shaving: beefalo sleep at night and wake at dawn; a Razor shaves only a sleeping one, 3 wool, regrown after 3 days.
+ds clock set 1 night 500
+#sleep 6
+execute in dontstarve:islands positioned {X+36} 76 {Z} run ds beefalo info @e[type=dontstarve:beefalo,limit=1,sort=nearest]
+#expect asleep true
+item replace entity {P} weapon.mainhand with dontstarve:razor
+execute in dontstarve:islands positioned {X+36} 76 {Z} run ds beefalo shave {P} @e[type=dontstarve:beefalo,limit=1,sort=nearest]
+#expect shaved wool 0 asleep true
+execute in dontstarve:islands positioned {X+36} 76 {Z} if entity @e[type=item,distance=..16,nbt={Item:{id:"dontstarve:beefalowool"}}]
+#expect Test passed
+execute in dontstarve:islands positioned {X+36} 76 {Z} run ds beefalo shave {P} @e[type=dontstarve:beefalo,limit=1,sort=nearest]
+#expect not shaved wool 0 asleep true
+ds clock set 4 day 100
+#sleep 7
+execute in dontstarve:islands positioned {X+36} 76 {Z} run ds beefalo info @e[type=dontstarve:beefalo,limit=1,sort=nearest]
+#expect wool 3 asleep false
+execute in dontstarve:islands positioned {X+36} 76 {Z} run ds beefalo shave {P} @e[type=dontstarve:beefalo,limit=1,sort=nearest]
+#expect not shaved wool 3 asleep false
+clear {P}
+execute in dontstarve:islands run kill @e[type=dontstarve:beefalo]
+execute in dontstarve:islands run kill @e[type=item,x={X+8},y=70,z={Z-18},dx=40,dy=27,dz=40]
+// ---- Pig: stats, befriending with meat (loyalty hunger x 19.2 DS s, 2.5 days at most, no more meat at 90 %), following.
+ds clock set 1 day 100
+execute in dontstarve:islands run summon dontstarve:pigman {X+36} 76 {Z}
+ds island current
+#sleep 2
+execute in dontstarve:islands positioned {X+36} 76 {Z} run ds pig info @e[type=dontstarve:pigman,limit=1,sort=nearest]
+#expect pig were false asleep false home none leader none loyalty 0\.0 triggers 0 target none health 33\.3
+item replace entity {P} weapon.mainhand with dontstarve:meat 2
+execute in dontstarve:islands positioned {X+36} 76 {Z} run ds pig feed {P} @e[type=dontstarve:pigman,limit=1,sort=nearest]
+#expect pig accepted meat leader (?!none)\S+ loyalty 0\.4
+item replace entity {P} weapon.mainhand with dontstarve:cookedmeat 1
+execute in dontstarve:islands positioned {X+36} 76 {Z} run ds pig feed {P} @e[type=dontstarve:pigman,limit=1,sort=nearest]
+#expect pig accepted cookedmeat leader (?!none)\S+ loyalty 0\.8
+item replace entity {P} weapon.mainhand with dontstarve:meat 1
+execute in dontstarve:islands positioned {X+36} 76 {Z} run ds pig feed {P} @e[type=dontstarve:pigman,limit=1,sort=nearest]
+#expect pig accepted meat leader (?!none)\S+ loyalty 1\.0
+item replace entity {P} weapon.mainhand with dontstarve:meat 1
+execute in dontstarve:islands positioned {X+36} 76 {Z} run ds pig feed {P} @e[type=dontstarve:pigman,limit=1,sort=nearest]
+#expect pig refused meat
+// The friend follows its leader across the clearing.
+execute in dontstarve:islands run tp {P} {X+12} 76 {Z-14} 0 30
+ds island current
+#sleep 9
+execute in dontstarve:islands as {P} at @s if entity @e[type=dontstarve:pigman,distance=..10]
+#expect Test passed
+clear {P}
+execute in dontstarve:islands run kill @e[type=dontstarve:pigman]
+// Four harmful meats make a werepig (WEREBEAST trigger limit 4): full health of a werepig, no friend.
+execute in dontstarve:islands run summon dontstarve:pigman {X+36} 76 {Z}
+ds island current
+#sleep 1
+item replace entity {P} weapon.mainhand with dontstarve:monstermeat 4
+execute in dontstarve:islands positioned {X+36} 76 {Z} run ds pig feed {P} @e[type=dontstarve:pigman,limit=1,sort=nearest]
+#expect pig accepted monstermeat
+execute in dontstarve:islands positioned {X+36} 76 {Z} run ds pig feed {P} @e[type=dontstarve:pigman,limit=1,sort=nearest]
+#expect pig accepted monstermeat
+execute in dontstarve:islands positioned {X+36} 76 {Z} run ds pig feed {P} @e[type=dontstarve:pigman,limit=1,sort=nearest]
+#expect pig accepted monstermeat
+execute in dontstarve:islands positioned {X+36} 76 {Z} run ds pig info @e[type=dontstarve:pigman,limit=1,sort=nearest]
+#expect were false .* leader (?!none)\S+ loyalty 0\.9 triggers 3
+execute in dontstarve:islands positioned {X+36} 76 {Z} run ds pig feed {P} @e[type=dontstarve:pigman,limit=1,sort=nearest]
+#expect pig accepted monstermeat
+execute in dontstarve:islands positioned {X+36} 76 {Z} run ds pig info @e[type=dontstarve:pigman,limit=1,sort=nearest]
+#expect pig were true asleep false home none leader none loyalty 0\.0 triggers 0 .* health 70\.0
+item replace entity {P} weapon.mainhand with dontstarve:meat 1
+execute in dontstarve:islands positioned {X+36} 76 {Z} run ds pig feed {P} @e[type=dontstarve:pigman,limit=1,sort=nearest]
+#expect pig refused meat
+execute in dontstarve:islands positioned {X+36} 76 {Z} run ds pig were @e[type=dontstarve:pigman,limit=1,sort=nearest] false
+#expect pig were false health 33\.3
+clear {P}
+execute in dontstarve:islands run kill @e[type=dontstarve:pigman]
+// Veggies make manure, one every 15 DS s at most.
+execute in dontstarve:islands run summon dontstarve:pigman {X+36} 76 {Z}
+ds island current
+#sleep 1
+item replace entity {P} weapon.mainhand with dontstarve:carrot 2
+execute in dontstarve:islands positioned {X+36} 76 {Z} run ds pig feed {P} @e[type=dontstarve:pigman,limit=1,sort=nearest]
+#expect pig accepted carrot leader none
+execute in dontstarve:islands positioned {X+36} 76 {Z} if entity @e[type=item,distance=..14,nbt={Item:{id:"dontstarve:poop"}}]
+#expect Test passed
+execute in dontstarve:islands positioned {X+36} 76 {Z} run ds pig feed {P} @e[type=dontstarve:pigman,limit=1,sort=nearest]
+#expect pig refused carrot
+item replace entity {P} weapon.mainhand with dontstarve:rocks 1
+execute in dontstarve:islands positioned {X+36} 76 {Z} run ds pig feed {P} @e[type=dontstarve:pigman,limit=1,sort=nearest]
+#expect pig refused rocks
+clear {P}
+execute in dontstarve:islands run kill @e[type=dontstarve:pigman]
+execute in dontstarve:islands run kill @e[type=item,x={X+8},y=70,z={Z-18},dx=40,dy=27,dz=40]
+// Pigs fight what hits them and share the target (30 blocks, 5 pigs); they attack spiders by day, not players.
+execute in dontstarve:islands run summon dontstarve:pigman {X+36} 76 {Z}
+execute in dontstarve:islands run summon dontstarve:pigman {X+38} 76 {Z+1}
+execute in dontstarve:islands run summon minecraft:armor_stand {X+28} 76 {Z+6}
+ds island current
+#sleep 2
+tick freeze
+execute in dontstarve:islands positioned {X+36} 76 {Z} run damage @e[type=dontstarve:pigman,limit=1,sort=nearest] 1 minecraft:mob_attack by @e[type=minecraft:armor_stand,limit=1,sort=nearest]
+execute in dontstarve:islands positioned {X+36} 76 {Z} run ds pig info @e[type=dontstarve:pigman,limit=1,sort=nearest]
+#expect target armor_stand health 32\.\d
+execute in dontstarve:islands positioned {X+38} 76 {Z+1} run ds pig info @e[type=dontstarve:pigman,limit=1,sort=nearest]
+#expect target armor_stand
+tick unfreeze
+execute in dontstarve:islands run kill @e[type=minecraft:armor_stand]
+execute in dontstarve:islands run kill @e[type=dontstarve:pigman]
+execute in dontstarve:islands run summon dontstarve:pigman {X+36} 76 {Z}
+execute in dontstarve:islands run summon dontstarve:spider {X+42} 76 {Z+4}
+ds island current
+#sleep 5
+execute in dontstarve:islands positioned {X+36} 76 {Z} run ds pig info @e[type=dontstarve:pigman,limit=1,sort=nearest]
+#expect target spider
+execute in dontstarve:islands run kill @e[type=dontstarve:spider]
+// Night: a pig without a house falls asleep and takes no gifts; it wakes at dawn.
+ds clock set 1 night 500
+#sleep 7
+execute in dontstarve:islands positioned {X+36} 76 {Z} run ds pig info @e[type=dontstarve:pigman,limit=1,sort=nearest]
+#expect asleep true
+item replace entity {P} weapon.mainhand with dontstarve:meat 1
+execute in dontstarve:islands positioned {X+36} 76 {Z} run ds pig feed {P} @e[type=dontstarve:pigman,limit=1,sort=nearest]
+#expect pig refused meat
+ds clock set 1 day 100
+#sleep 7
+execute in dontstarve:islands positioned {X+36} 76 {Z} run ds pig info @e[type=dontstarve:pigman,limit=1,sort=nearest]
+#expect asleep false
+clear {P}
+execute in dontstarve:islands run kill @e[type=dontstarve:pigman]
+// ---- Pig house: a new house holds a pig; at night it is lit (no player near) and the pig stays in; at dawn the pig
+// comes out and the house goes dark; at night it goes home again; its death starts the 4 day replacement timer.
+ds clock set 1 night 500
+execute in dontstarve:islands run setblock {X+26} 76 {Z-8} dontstarve:pighouse
+ds island current
+#sleep 4
+ds pighouse info {X+26} 76 {Z-8}
+#expect pighouse occupied true child true respawn -1 lit true burnt false
+ds clock set 1 day 100
+#sleep 5
+ds pighouse info {X+26} 76 {Z-8}
+#expect occupied false child true respawn -1 lit false
+execute in dontstarve:islands positioned {X+26} 76 {Z-8} if entity @e[type=dontstarve:pigman,distance=..12]
+#expect Test passed
+execute in dontstarve:islands positioned {X+26} 76 {Z-8} run ds pig info @e[type=dontstarve:pigman,limit=1,sort=nearest]
+#expect home \d+/76/-?\d+ leader none
+ds clock set 1 night 500
+#sleep 14
+ds pighouse info {X+26} 76 {Z-8}
+#expect occupied true child true
+execute in dontstarve:islands positioned {X+26} 76 {Z-8} if entity @e[type=dontstarve:pigman,distance=..12]
+#expect Test failed
+// Near the house the light goes out (playerprox 10).
+execute in dontstarve:islands run tp {P} {X+26} 76 {Z-2} 0 30
+ds island current
+#sleep 2
+ds pighouse info {X+26} 76 {Z-8}
+#expect occupied true .* lit false
+execute in dontstarve:islands run tp {P} {X+10} 76 {Z-14} 0 30
+ds island current
+// Fire: the burning house lets its pig out.
+ds fire ignite {X+26} 76 {Z-8}
+#expect ignited pighouse
+ds pighouse info {X+26} 76 {Z-8}
+#expect occupied false child true
+execute in dontstarve:islands positioned {X+26} 76 {Z-8} if entity @e[type=dontstarve:pigman,distance=..12]
+#expect Test passed
+// A killed pig is replaced after PIGHOUSE_SPAWN_TIME (96000 ticks).
+execute in dontstarve:islands positioned {X+26} 76 {Z-8} run kill @e[type=dontstarve:pigman,distance=..12]
+ds fire extinguish {X+26} 76 {Z-8}
+ds pighouse info {X+26} 76 {Z-8}
+#expect occupied false child false respawn 9[0-9]{4}
+// Hammer: 4 hits, the pig comes out, half the recipe drops (2 boards, 2 cut stone, 2 pig skin).
+execute in dontstarve:islands run kill @e[type=item,x={X+8},y=70,z={Z-18},dx=40,dy=27,dz=40]
+item replace entity {P} weapon.mainhand with dontstarve:hammer
+ds work {P} {X+26} 76 {Z-8} 3
+#expect worked dontstarve:pighouse hits 3 left 1
+ds work {P} {X+26} 76 {Z-8}
+#expect finished dontstarve:pighouse hits 1
+execute in dontstarve:islands positioned {X+26} 76 {Z-8} if entity @e[type=item,distance=..4,nbt={Item:{id:"dontstarve:pigskin",count:2}}]
+#expect Test passed
+execute in dontstarve:islands positioned {X+26} 76 {Z-8} if entity @e[type=item,distance=..4,nbt={Item:{id:"dontstarve:cutstone",count:2}}]
+#expect Test passed
+clear {P}
+// ---- Werepig under the full moon (day 11 night): a pig outside turns, at the end of the night it turns back.
+execute in dontstarve:islands run kill @e[type=dontstarve:pigman]
+execute in dontstarve:islands run summon dontstarve:pigman {X+44} 76 {Z+10}
+ds island current
+ds clock set 11 night 100
+#sleep 14
+execute in dontstarve:islands positioned {X+44} 76 {Z+10} run ds pig info @e[type=dontstarve:pigman,limit=1,sort=nearest]
+#expect pig were true
+ds clock set 12 day 100
+#sleep 4
+execute in dontstarve:islands positioned {X+44} 76 {Z+10} run ds pig info @e[type=dontstarve:pigman,limit=1,sort=nearest]
+#expect pig were false
+execute in dontstarve:islands run kill @e[type=dontstarve:pigman]

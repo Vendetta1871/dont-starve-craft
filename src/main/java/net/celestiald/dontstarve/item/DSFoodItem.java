@@ -14,6 +14,21 @@ public class DSFoodItem extends Item {
     public record Edible(float hunger, float health, float sanity) {
     }
 
+    /** edible.foodtype: pigs treat MEAT as a bribe (pigman.lua OnGetItemFromPlayer); ROUGHAGE (rot) is not in their diet. */
+    public enum FoodType { MEAT, VEGGIE, ROUGHAGE }
+
+    private FoodType foodType = FoodType.VEGGIE;
+
+    /** Sets edible.foodtype. */
+    public DSFoodItem foodType(FoodType type) {
+        this.foodType = type;
+        return this;
+    }
+
+    public FoodType foodType() {
+        return foodType;
+    }
+
     /** edible.temperaturedelta / temperatureduration: the warming or chill the food leaves in the belly (DS degrees, DS seconds). */
     public record Belly(float delta, float duration) {
     }

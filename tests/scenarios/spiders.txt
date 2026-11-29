@@ -1,0 +1,432 @@
+// PLAYER: DST spiders and bees (spiderden.lua, spider.lua, spiderqueen.lua, spidereggsack.lua,
+// beehive.lua, wasphive.lua, bee.lua, beebox.lua, childspawner.lua): den tiers, defenders and warriors,
+// den loot, the queen, eggsack planting, day and night, eating meat, creep; beehive, bees, killer bees,
+// the Killer Bee Hive, the Bee Box with honey. The player is in creative mode (nothing is hunted)
+// except for the swings at the dens and the killer bee check.
+#wait-player {P} 180
+gamemode survival {P}
+ds hound pause on
+ds codex {P}
+#expect read the Codex Umbra
+#sleep 3
+gamemode creative {P}
+ds clock set 1 day 100
+ds island current
+// A wide platform: dens and hives stay clear of natural plants and ground items.
+execute in dontstarve:islands run fill {X+8} 76 {Z-25} {X+34} 96 {Z+25} minecraft:air
+execute in dontstarve:islands run fill {X+35} 76 {Z-25} {X+61} 96 {Z+25} minecraft:air
+execute in dontstarve:islands run fill {X+8} 75 {Z-25} {X+61} 75 {Z+25} minecraft:stone
+execute in dontstarve:islands run kill @e[type=item,x={X+8},y=70,z={Z-25},dx=54,dy=27,dz=51]
+execute in dontstarve:islands run tp {P} {X+55} 76 {Z+22} 0 30
+ds island current
+scoreboard objectives add dstest dummy
+// ---- registry ----
+ds check item dontstarve:spidereggsack
+#expect OK item
+ds check item dontstarve:honey
+#expect OK item
+ds check item dontstarve:honeycomb
+#expect OK item
+ds check item dontstarve:stinger
+#expect OK item
+ds check item dontstarve:bee
+#expect OK item
+ds check block dontstarve:beehive
+#expect OK block
+ds check block dontstarve:wasphive
+#expect OK block
+ds check block dontstarve:beebox
+#expect OK block
+ds check dsrecipe beebox
+#expect OK dsrecipe beebox
+// ---- Spider den tiers (spiderden.lua: SPIDERDEN_SPIDERS 3/6/9, emergency warriors 0/4/8, health 250/500/1000) ----
+execute in dontstarve:islands run setblock {X+20} 76 {Z-20} dontstarve:spider_den
+ds island current
+#sleep 2
+ds den {X+20} 76 {Z-20} info
+#expect den stage 1 inside 3 emergency 0 health 250 grow \d+ creep 5
+ds den {X+20} 76 {Z-20} grow
+#expect den stage 2
+ds den {X+20} 76 {Z-20} info
+#expect den stage 2 inside 6 emergency 4 health 500 grow \d+ creep 9
+ds den {X+20} 76 {Z-20} grow
+#expect den stage 3
+ds den {X+20} 76 {Z-20} info
+#expect den stage 3 inside 9 emergency 8 health 1000 grow \d+ creep 9
+// Growth time: advancing a tier's DS time (8 days x 1..2 for tier 1) grows it by itself.
+execute in dontstarve:islands run setblock {X+20} 76 {Z-40} dontstarve:spider_den
+ds island current
+#sleep 2
+ds den {X+20} 76 {Z-40} advance 100
+#expect den stage 1
+ds den {X+20} 76 {Z-40} advance 5000
+#expect den stage 2
+execute in dontstarve:islands run setblock {X+20} 76 {Z-40} minecraft:air
+ds island current
+execute in dontstarve:islands run kill @e[type=dontstarve:spider]
+// By day nobody is out; a released spider walks home and is stored again.
+execute in dontstarve:islands positioned {X+20} 76 {Z-20} if entity @e[type=dontstarve:spider,distance=..12]
+#expect Test failed
+ds den {X+20} 76 {Z-20} release
+#expect den released 9
+#sleep 3
+ds den {X+20} 76 {Z-20} info
+#expect inside 9
+execute in dontstarve:islands positioned {X+20} 76 {Z-20} if entity @e[type=dontstarve:spider,distance=..12]
+#expect Test failed
+// ---- Night: the den lets spiders out; hit, the large den sends 6 defenders (3 warriors) and an
+// emergency warrior for the player within 20 (SpawnDefenders). ----
+execute in dontstarve:islands run tp {P} {X+20} 76 {Z-8} 0 30
+ds island current
+ds clock set 1 night 100
+#sleep 3
+execute in dontstarve:islands positioned {X+20} 76 {Z-20} if entity @e[type=dontstarve:spider,distance=..12]
+#expect Test passed
+ds den {X+20} 76 {Z-20} info
+#expect den stage 3 inside 8 emergency 8
+ds den {X+20} 76 {Z-20} hit 10
+#expect den health 990
+execute in dontstarve:islands positioned {X+20} 76 {Z-20} store result score #w dstest if entity @e[type=dontstarve:spider_warrior,distance=..25]
+scoreboard players get #w dstest
+#expect #w has 4
+execute in dontstarve:islands positioned {X+20} 76 {Z-20} store result score #s dstest if entity @e[type=dontstarve:spider,distance=..25]
+scoreboard players get #s dstest
+#expect #s has [4-5]
+execute in dontstarve:islands run data get entity @e[type=dontstarve:spider_warrior,limit=1,sort=nearest] Health
+#expect 53\.3
+execute in dontstarve:islands positioned {X+20} 76 {Z-20} run attribute @e[type=dontstarve:spider,limit=1,sort=nearest] minecraft:generic.max_health get
+#expect 13\.3
+ds den {X+20} 76 {Z-20} info
+#expect den stage 3 inside [1-3] emergency 7 health 990
+execute in dontstarve:islands run kill @e[type=dontstarve:spider]
+execute in dontstarve:islands run kill @e[type=dontstarve:spider_warrior]
+execute in dontstarve:islands run setblock {X+20} 76 {Z-20} minecraft:air
+ds island current
+execute in dontstarve:islands run kill @e[type=dontstarve:spider]
+execute in dontstarve:islands run kill @e[type=dontstarve:spider_warrior]
+execute in dontstarve:islands run kill @e[type=item,x={X+8},y=70,z={Z-25},dx=54,dy=27,dz=51]
+ds clock set 1 day 100
+// ---- A real swing (survival, diamond sword = 60 DS damage): defenders per tier. Tier 1: 2 spiders, no
+// warrior; tier 2: 4 defenders (1 warrior) + 1 emergency warrior. ----
+execute in dontstarve:islands run tp {P} {X+20} 76 {Z-8} 0 30
+ds island current
+gamemode survival {P}
+item replace entity {P} weapon.mainhand with minecraft:diamond_sword
+execute in dontstarve:islands run setblock {X+20} 76 {Z-20} dontstarve:spider_den
+ds island current
+#sleep 2
+ds work {P} {X+20} 76 {Z-20} swing
+execute in dontstarve:islands positioned {X+20} 76 {Z-20} store result score #w dstest if entity @e[type=dontstarve:spider_warrior,distance=..25]
+scoreboard players get #w dstest
+#expect #w has 0
+execute in dontstarve:islands positioned {X+20} 76 {Z-20} store result score #s dstest if entity @e[type=dontstarve:spider,distance=..25]
+scoreboard players get #s dstest
+#expect #s has 2
+ds den {X+20} 76 {Z-20} info
+#expect den stage 1 inside 1 emergency 0 health 1[89]\d
+execute in dontstarve:islands run kill @e[type=dontstarve:spider]
+ds den {X+20} 76 {Z-20} grow
+#expect den stage 2
+ds work {P} {X+20} 76 {Z-20} swing
+execute in dontstarve:islands positioned {X+20} 76 {Z-20} store result score #w dstest if entity @e[type=dontstarve:spider_warrior,distance=..25]
+scoreboard players get #w dstest
+#expect #w has 2
+execute in dontstarve:islands positioned {X+20} 76 {Z-20} store result score #s dstest if entity @e[type=dontstarve:spider,distance=..25]
+scoreboard players get #s dstest
+#expect #s has 3
+ds den {X+20} 76 {Z-20} info
+#expect den stage 2 inside 2 emergency 3 health 4[34]\d
+gamemode creative {P}
+execute in dontstarve:islands run kill @e[type=dontstarve:spider]
+execute in dontstarve:islands run kill @e[type=dontstarve:spider_warrior]
+execute in dontstarve:islands run kill @e[type=item,x={X+8},y=70,z={Z-25},dx=54,dy=27,dz=51]
+// ---- Killing a den: all the children come out and the den leaves its silk (2/4/6) and at tier 3 the eggs ----
+ds den {X+20} 76 {Z-20} hit 100000
+#expect den destroyed
+execute in dontstarve:islands if entity @e[type=item,nbt={Item:{id:"dontstarve:silk",count:4}}]
+#expect Test passed
+execute in dontstarve:islands run kill @e[type=dontstarve:spider]
+execute in dontstarve:islands run kill @e[type=dontstarve:spider_warrior]
+execute in dontstarve:islands run kill @e[type=item,x={X+8},y=70,z={Z-25},dx=54,dy=27,dz=51]
+execute in dontstarve:islands run setblock {X+20} 76 {Z-20} dontstarve:spider_den[stage=3]
+ds island current
+#sleep 2
+ds den {X+20} 76 {Z-20} hit 100000
+#expect den destroyed
+execute in dontstarve:islands if entity @e[type=item,nbt={Item:{id:"dontstarve:silk",count:6}}]
+#expect Test passed
+execute in dontstarve:islands run data get entity @e[type=item,limit=1,nbt={Item:{id:"dontstarve:spidereggsack"}}] Item.count
+#expect 1
+execute in dontstarve:islands run kill @e[type=dontstarve:spider]
+execute in dontstarve:islands run kill @e[type=dontstarve:spider_warrior]
+execute in dontstarve:islands run kill @e[type=item,x={X+8},y=70,z={Z-25},dx=54,dy=27,dz=51]
+// ---- Spider egg planting: a new tier 1 den ----
+item replace entity {P} weapon.mainhand with dontstarve:spidereggsack 2
+ds useon {P} {X+40} 75 {Z}
+#expect useon spidereggsack used
+execute in dontstarve:islands if block {X+40} 76 {Z} dontstarve:spider_den[stage=1]
+#expect Test passed
+ds island current
+#sleep 2
+ds den {X+40} 76 {Z} info
+#expect den stage 1 inside 3
+execute in dontstarve:islands run setblock {X+40} 76 {Z} minecraft:air
+ds island current
+execute in dontstarve:islands run kill @e[type=dontstarve:spider]
+// ---- The queen: a large den bursts into a Spider Queen and drops back to tier 1 ----
+execute in dontstarve:islands run setblock {X+20} 76 {Z-20} dontstarve:spider_den[stage=3]
+ds island current
+#sleep 2
+execute in dontstarve:islands run tp {P} {X+20} 76 {Z-5} 0 30
+ds island current
+ds den {X+20} 76 {Z-20} grow
+#expect den queen new stage 1
+execute in dontstarve:islands positioned {X+20} 76 {Z-20} if entity @e[type=dontstarve:spiderqueen,distance=..10]
+#expect Test passed
+execute in dontstarve:islands run data get entity @e[type=dontstarve:spiderqueen,limit=1] Health
+#expect 333\.3
+// She gives birth to followers (a spider with her as Leader) while players are near.
+#sleep 14
+execute in dontstarve:islands positioned {X+20} 76 {Z-20} run data get entity @e[type=dontstarve:spider,limit=1,sort=nearest,distance=..20] Leader
+#expect \[I;
+execute in dontstarve:islands run loot spawn {X+30} 76 {Z+5} loot dontstarve:entities/spiderqueen
+#expect Dropped 3 items
+ds island current
+// With three more dens within 60 (and the queen) the next queen's den is gone instead of falling back.
+execute in dontstarve:islands run kill @e[type=item,x={X+8},y=70,z={Z-25},dx=54,dy=27,dz=51]
+execute in dontstarve:islands run setblock {X+30} 76 {Z-20} dontstarve:spider_den[stage=3]
+execute in dontstarve:islands run setblock {X+40} 76 {Z-20} dontstarve:spider_den
+ds island current
+#sleep 2
+ds den {X+30} 76 {Z-20} grow
+#expect den queen den gone
+execute in dontstarve:islands run kill @e[type=dontstarve:spiderqueen]
+execute in dontstarve:islands run kill @e[type=dontstarve:spider]
+execute in dontstarve:islands run setblock {X+20} 76 {Z-20} minecraft:air
+execute in dontstarve:islands run setblock {X+40} 76 {Z-20} minecraft:air
+ds island current
+execute in dontstarve:islands run kill @e[type=dontstarve:spider]
+execute in dontstarve:islands run kill @e[type=item,x={X+8},y=70,z={Z-25},dx=54,dy=27,dz=51]
+// ---- Day and night: the den lets spiders out only when it is not day and takes them back at dawn ----
+execute in dontstarve:islands run tp {P} {X+55} 76 {Z+22} 0 30
+ds island current
+ds clock set 1 day 100
+execute in dontstarve:islands run setblock {X+20} 76 {Z-20} dontstarve:spider_den
+ds island current
+#sleep 2
+execute in dontstarve:islands positioned {X+20} 76 {Z-20} if entity @e[type=dontstarve:spider,distance=..12]
+#expect Test failed
+ds clock set 1 night 100
+#sleep 4
+execute in dontstarve:islands positioned {X+20} 76 {Z-20} if entity @e[type=dontstarve:spider,distance=..12]
+#expect Test passed
+ds clock set 1 day 100
+#sleep 25
+execute in dontstarve:islands positioned {X+20} 76 {Z-20} if entity @e[type=dontstarve:spider,distance=..12]
+#expect Test failed
+ds den {X+20} 76 {Z-20} info
+#expect den stage 1 inside 3
+// ---- Spiders eat meat lying on the ground (a homeless spider is awake at night) ----
+execute in dontstarve:islands run setblock {X+20} 76 {Z-20} minecraft:air
+ds island current
+execute in dontstarve:islands run kill @e[type=dontstarve:spider]
+ds clock set 1 night 100
+execute in dontstarve:islands run kill @e[type=item,x={X+8},y=70,z={Z-25},dx=54,dy=27,dz=51]
+execute in dontstarve:islands run summon dontstarve:spider {X+40} 76 {Z-20}
+ds island current
+execute in dontstarve:islands run summon minecraft:item {X+45} 76 {Z-20} {Item:{id:"dontstarve:monstermeat",count:2}}
+ds island current
+#sleep 25
+execute in dontstarve:islands positioned {X+45} 76 {Z-20} if entity @e[type=minecraft:item,nbt={Item:{id:"dontstarve:monstermeat"}},distance=..10]
+#expect Test failed
+execute in dontstarve:islands run kill @e[type=dontstarve:spider]
+// ---- Creep: standing on a den's creep slows the player to 60 % and sends an investigator ----
+execute in dontstarve:islands run setblock {X+20} 76 {Z-20} dontstarve:spider_den
+ds island current
+ds clock set 1 day 100
+#sleep 2
+ds den {X+20} 76 {Z-20} creep {P}
+#expect den investigators 1
+ds den {X+20} 76 {Z-20} creep {P}
+#expect den investigators 0
+execute in dontstarve:islands run data get entity @e[type=dontstarve:spider,limit=1] InvestigateX
+#expect \d
+execute in dontstarve:islands run tp {P} {X+20} 76 {Z-17} 0 30
+ds island current
+#sleep 1
+attribute {P} minecraft:generic.movement_speed get
+#expect is 0\.0[56]
+execute in dontstarve:islands run tp {P} {X+55} 76 {Z+22} 0 30
+ds island current
+#sleep 1
+attribute {P} minecraft:generic.movement_speed get
+#expect is 0\.1
+execute in dontstarve:islands run setblock {X+20} 76 {Z-20} minecraft:air
+ds island current
+execute in dontstarve:islands run kill @e[type=dontstarve:spider]
+execute in dontstarve:islands run kill @e[type=item,x={X+8},y=70,z={Z-25},dx=54,dy=27,dz=51]
+// Releases that are set on a target skip invincible (creative) players: the bee section is played as a survivor
+// who stays far from the hives.
+gamemode survival {P}
+// ---- Beehive (beehive.lua): 5 bees, 8 emergency; by day bees fly out, flowers get pollinated ----
+execute in dontstarve:islands run fill {X+22} 75 {Z+14} {X+38} 75 {Z+14} minecraft:grass_block
+execute in dontstarve:islands run fill {X+22} 76 {Z+14} {X+38} 76 {Z+14} dontstarve:flower
+execute in dontstarve:islands run setblock {X+30} 76 {Z+10} dontstarve:beehive
+ds island current
+ds clock set 1 day 100
+#sleep 3
+ds hive {X+30} 76 {Z+10} info
+#expect hive killer false inside [45] emergency 8 health 200
+execute in dontstarve:islands positioned {X+30} 76 {Z+10} if entity @e[type=dontstarve:bee,distance=..40]
+#expect Test passed
+#sleep 20
+ds bee {X+30} 76 {Z+10} info
+#expect bee flowers [1-6] killer false home -?\d+ \d+ -?\d+
+// A hit on the hive sends everybody out as killer bees (BEE_HEALTH hive 200).
+ds hive {X+30} 76 {Z+10} hit 10 {P}
+#expect hive health 190
+execute in dontstarve:islands store result score #k dstest if entity @e[type=dontstarve:killerbee]
+scoreboard players get #k dstest
+#expect #k has [3-5]
+ds hive {X+30} 76 {Z+10} info
+#expect inside [0-4]
+execute in dontstarve:islands run data get entity @e[type=dontstarve:killerbee,limit=1] Health
+#expect 13\.3
+// Killing the hive: honey x3 and a honeycomb.
+ds hive {X+30} 76 {Z+10} hit 1000
+#expect hive destroyed
+execute in dontstarve:islands run data get entity @e[type=item,limit=1,nbt={Item:{id:"dontstarve:honey"}}] Item.count
+#expect 3
+execute in dontstarve:islands run data get entity @e[type=item,limit=1,nbt={Item:{id:"dontstarve:honeycomb"}}] Item.count
+#expect 1
+execute in dontstarve:islands run kill @e[type=dontstarve:killerbee]
+execute in dontstarve:islands run kill @e[type=dontstarve:bee]
+execute in dontstarve:islands run kill @e[type=item,x={X+8},y=70,z={Z-25},dx=54,dy=27,dz=51]
+// Attacking a worker bee calls the hive out as killer bees (beecommon OnAttacked).
+execute in dontstarve:islands run setblock {X+30} 76 {Z-10} dontstarve:beehive
+ds island current
+#sleep 3
+execute in dontstarve:islands run damage @e[type=dontstarve:bee,limit=1] 1 minecraft:player_attack by {P}
+execute in dontstarve:islands store result score #k dstest if entity @e[type=dontstarve:killerbee]
+scoreboard players get #k dstest
+#expect #k has [3-5]
+execute in dontstarve:islands run kill @e[type=dontstarve:killerbee]
+execute in dontstarve:islands run kill @e[type=dontstarve:bee]
+// Bees go home when night falls and are stored again (a fresh hive).
+execute in dontstarve:islands run setblock {X+30} 76 {Z-10} minecraft:air
+ds island current
+execute in dontstarve:islands run setblock {X+30} 76 {Z-10} dontstarve:beehive
+ds island current
+ds clock set 1 day 100
+#sleep 3
+// The night is dark: a survival player waiting it out would be killed by the grue (and stay a ghost, which
+// the killer hive ignores), so the player waits in creative mode.
+gamemode creative {P}
+ds clock set 1 night 100
+#sleep 25
+ds hive {X+30} 76 {Z-10} info
+#expect inside 5
+execute in dontstarve:islands positioned {X+30} 76 {Z-10} if entity @e[type=dontstarve:bee,distance=..60]
+#expect Test failed
+execute in dontstarve:islands run setblock {X+30} 76 {Z-10} minecraft:air
+ds island current
+ds clock set 1 day 100
+gamemode survival {P}
+// ---- A bee as an item: it flies again when put down ----
+item replace entity {P} weapon.mainhand with dontstarve:bee 3
+ds useon {P} {X+50} 75 {Z}
+#expect useon bee used
+execute in dontstarve:islands positioned {X+50} 76 {Z} if entity @e[type=dontstarve:bee,distance=..10]
+#expect Test passed
+ds island current
+execute in dontstarve:islands run kill @e[type=dontstarve:bee]
+// ---- Killer Bee Hive (wasphive.lua): five killer bees come out for a player within 10 ----
+execute in dontstarve:islands run setblock {X+45} 76 {Z-12} dontstarve:wasphive
+ds island current
+#sleep 2
+ds hive {X+45} 76 {Z-12} info
+#expect hive killer true inside 5 emergency 8 health 250
+execute in dontstarve:islands run tp {P} {X+45} 76 {Z-6} 0 30
+ds island current
+#sleep 2
+ds hive {X+45} 76 {Z-12} info
+#expect inside 0 emergency 7
+execute in dontstarve:islands store result score #k dstest if entity @e[type=dontstarve:killerbee]
+scoreboard players get #k dstest
+#expect #k has 6
+// ... and they swarm the player
+#sleep 2
+execute in dontstarve:islands at {P} if entity @e[type=dontstarve:killerbee,distance=..5]
+#expect Test passed
+gamemode creative {P}
+execute in dontstarve:islands run kill @e[type=dontstarve:killerbee]
+ds hive {X+45} 76 {Z-12} hit 1000
+#expect hive destroyed
+execute in dontstarve:islands run tp {P} {X+55} 76 {Z+22} 0 30
+ds island current
+gamemode creative {P}
+execute in dontstarve:islands run kill @e[type=dontstarve:killerbee]
+execute in dontstarve:islands run kill @e[type=item,x={X+8},y=70,z={Z-25},dx=54,dy=27,dz=51]
+// ---- Honey: DST values (honey.lua: hunger 9.375, health 3) ----
+ds stats {P} set hunger 50
+item replace entity {P} weapon.mainhand with dontstarve:honey
+#sleep 1
+ds eat {P}
+#expect hunger 59\.[34]\d
+// ---- Bee Box (beebox.lua): 4 bees; honey grows while it is asleep with a flower within 30; harvest by hand ----
+execute in dontstarve:islands run setblock {X+30} 76 {Z+4} dontstarve:beebox
+ds island current
+#sleep 2
+ds beebox {X+30} 76 {Z+4} info
+#expect beebox honey 0 level 0 bees [34] burnt false
+ds beebox {X+30} 76 {Z+4} advance 300
+#expect beebox honey 1
+ds beebox {X+30} 76 {Z+4} advance 600
+#expect beebox honey 3
+ds beebox {X+30} 76 {Z+4} info
+#expect honey 3 level 2
+ds beebox {X+30} 76 {Z+4} advance 5000
+#expect beebox honey 6
+ds beebox {X+30} 76 {Z+4} info
+#expect honey 6 level 3
+// A box without flowers within 30 makes no honey.
+execute in dontstarve:islands run setblock {X+30} 110 {Z+4} dontstarve:beebox
+ds island current
+#sleep 2
+ds beebox {X+30} 110 {Z+4} advance 5000
+#expect beebox honey 0
+execute in dontstarve:islands run setblock {X+30} 110 {Z+4} minecraft:air
+ds island current
+// Harvest: all honey to the player, the bees come out on them.
+clear {P}
+ds beebox {X+30} 76 {Z+4} harvest {P}
+#expect beebox harvested 6
+clear {P} dontstarve:honey 0
+#expect Found 6 matching
+ds beebox {X+30} 76 {Z+4} info
+#expect honey 0 level 0
+ds beebox {X+30} 76 {Z+4} harvest {P}
+#expect beebox nothing to harvest
+execute in dontstarve:islands positioned {X+30} 76 {Z+4} if entity @e[type=dontstarve:bee,distance=..30]
+#expect Test passed
+execute in dontstarve:islands run kill @e[type=dontstarve:bee]
+// Hammer: 4 hits, half the recipe comes back (1 board, 1 honeycomb, 2 bees).
+item replace entity {P} weapon.mainhand with dontstarve:hammer
+ds work {P} {X+30} 76 {Z+4} 3
+#expect worked dontstarve:beebox hits 3 left 1
+ds work {P} {X+30} 76 {Z+4}
+#expect finished dontstarve:beebox hits 1
+execute in dontstarve:islands run data get entity @e[type=item,limit=1,nbt={Item:{id:"dontstarve:honeycomb"}}] Item.count
+#expect 1
+execute in dontstarve:islands run kill @e[type=dontstarve:bee]
+execute in dontstarve:islands run kill @e[type=item,x={X+8},y=70,z={Z-25},dx=54,dy=27,dz=51]
+// Burning: the bees come out, the box ends as a burnt wreck that makes no honey.
+execute in dontstarve:islands run setblock {X+30} 76 {Z+4} dontstarve:beebox
+ds island current
+#sleep 2
+ds fire ignite {X+30} 76 {Z+4}
+#ds-wait 25
+ds beebox {X+30} 76 {Z+4} info
+#expect burnt true
+execute in dontstarve:islands run kill @e[type=dontstarve:bee]
+ds clock set 1 day 100

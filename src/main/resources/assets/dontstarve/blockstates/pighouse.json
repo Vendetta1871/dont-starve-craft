@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "burnt=false,lit=false": { "model": "dontstarve:block/pighouse" },
+    "burnt=false,lit=true": { "model": "dontstarve:block/pighouse_lit" },
+    "burnt=true,lit=false": { "model": "dontstarve:block/pighouse_burnt" },
+    "burnt=true,lit=true": { "model": "dontstarve:block/pighouse_burnt" }
+  }
+}

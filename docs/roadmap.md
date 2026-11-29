@@ -137,6 +137,23 @@ gardening overhaul: tilled soil, nutrients, moisture, giant crops).
   **A** (recipe resolver is fully testable), **S** UI.
 
 ### DS-5. Forest fauna
+
+Wave 1 done: beefalo herds (`herd.lua`, `beefalo.lua`: herds that drift together, mating
+season with babies that grow up, wool, the in-mood aggression) and pigs (`pig.lua`,
+`pighouse.lua`: day/night routine, werepigs at full moon, trading meat for loyalty),
+the Pig King trading gold for meat; spiders in full (den tiers 1-3 growing over time,
+warriors, the Spider Queen leaving a tier-3 den, creep slowing non-spiders, the
+childspawner day/night release and regen); bees and killer bees from beehives and the
+Killer Bee Hive, the Bee Box producing honey; rabbits with holes and beardlings for
+insane players (beard hair), birds (robin, snowbird, crow) landing and dropping seeds,
+butterflies pollinating flowers; island spawners for herds,
+pig villages, dens, hives, rabbit holes, birds and butterflies.
+Known gaps: traps, bird traps and the bug net, planting a held butterfly, rabbit bait, canary/puffin, spring
+flooding of rabbit holes; beefalo domestication and riding, the Beefalo Horn, pig
+tokens, guard pigs, manure as fertilizer; the spiderhat, healer spiders, the Webber
+whistle, bee perishing, killer bees attacking animals, the creep visual; art is
+placeholder. Wave 2: frogs and ponds, mosquitos, tentacles and merms (marsh),
+tallbirds, the MacTusk party, Krampus, hound variants, penguins, koalefants, farming.
 - Passive/neutral: rabbits (+holes), beefalo (herds, mating, domestication is DST),
   pigs/pig houses/Pig King, koalefants, birds, butterflies, frogs, bees, mosquitos.
   **A** loot/stats/spawners, **S** placeholder models, **M** AI feel.

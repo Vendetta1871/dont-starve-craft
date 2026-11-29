@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:entity",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "dontstarve:honey",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dontstarve:stinger",
+          "weight": 5
+        }
+      ]
+    }
+  ]
+}

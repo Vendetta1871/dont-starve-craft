@@ -182,6 +182,23 @@ public final class IslandChunkGenerator extends ChunkGenerator {
     private static final double CARROT_P = 0.05 * DST_TO_ISLAND;
     private static final double FLOWER_P = 0.112 * DST_TO_ISLAND;
     private static final double FLINT_P = 0.05 * DST_TO_ISLAND;
+    /** BGGrass beehive 0.003 (terrain_grass.lua), the next band of the scatter roll after the flowers. */
+    private static final double BEEHIVE_P = 0.003 * DST_TO_ISLAND;
+
+    /** A grass column that holds a beehive (placed in decoration: it has a block entity). */
+    private static boolean isBeehiveColumn(int wx, int wz, int surface) {
+        double radius = radiusToCenter(wx, wz);
+        if (radius < 10.0 || radius > IslandState.RADIUS - 4.0 || !isGrassSurface(wx, wz, surface)) {
+            return false;
+        }
+        double roll = hashNoise(wx * 5 + 11, wz * 5 + 23) - (GRASS_P + BERRYBUSH_P + CARROT_P + FLOWER_P);
+        return roll >= 0 && roll < BEEHIVE_P;
+    }
+    /**
+     * Rabbit holes: BGGrass distributes "smallmammal" with weight 0.02 over {rabbithole, molehill}
+     * (terrain_grass.lua), so 0.01 per grass column of the room, scaled by {@link #DST_TO_ISLAND}.
+     */
+    private static final double RABBITHOLE_P = 0.01 * DST_TO_ISLAND;
 
     /**
      * Single-block surface scatter: DS grass tufts (the cutgrass source), berry bushes, carrots
@@ -227,7 +244,7 @@ public final class IslandChunkGenerator extends ChunkGenerator {
                 int wx = chunkPos.getMinBlockX() + lx;
                 int wz = chunkPos.getMinBlockZ() + lz;
                 int surface = islandSurfaceHeight(wx, wz);
-                if (surface < 0 || !isGrassSurface(wx, wz, surface) || scatterBlock(wx, wz, surface) != null) {
+                if (surface < 0 || !isGrassSurface(wx, wz, surface) || scatterBlock(wx, wz, surface) != null || isBeehiveColumn(wx, wz, surface)) {
                     continue;
                 }
                 double radius = radiusToCenter(wx, wz);
@@ -243,6 +260,112 @@ public final class IslandChunkGenerator extends ChunkGenerator {
         long index = Math.round((double) wx / IslandState.SPACING);
         double dx = wx - index * (double) IslandState.SPACING;
         return Math.sqrt(dx * dx + (double) wz * wz);
+    }
+
+    // ---- herds and pigs (rooms BeefalowPlain, PigKingdom / PigVillage of map/rooms/forest) ----
+
+    /** A wildlife entity placed when its chunk first loads. */
+    public record WildlifeSite(boolean pigKing, BlockPos pos) {
+    }
+
+    /** The meteorite's direction from the island centre; the village, the herds and the king are placed relative to it. */
+    private static double landmarkAngle(long islandIndex) {
+        return islandIndex * 2.39996323;
+    }
+
+    private static BlockPos polar(long islandIndex, double angle, double dist) {
+        return new BlockPos((int) Math.round(islandIndex * IslandState.SPACING + Math.cos(angle) * dist), 0,
+                (int) Math.round(Math.sin(angle) * dist));
+    }
+
+    /**
+     * The Pig King (DST room PigKingdom, required prefab pigking): one per island at the edge of the plaza
+     * (13 blocks from the centre), in a direction taken from the island index.
+     */
+    public static BlockPos pigKingSite(long islandIndex) {
+        return polar(islandIndex, hashNoise((int) (islandIndex * 31 + 5), 77) * Math.PI * 2.0, 13.0);
+    }
+
+    /**
+     * The pig village (PigVillage: pighouse 3 + random(4) = 3..6 houses): a cluster 42 blocks from the centre
+     * opposite the meteorite, houses on a ring of 5..8 blocks around its middle.
+     */
+    public static List<BlockPos> pigHouseSites(long islandIndex) {
+        BlockPos middle = polar(islandIndex, landmarkAngle(islandIndex) + Math.PI, 42.0);
+        int count = 3 + (int) (hashNoise((int) (islandIndex * 17 + 3), 211) * 4.0);
+        List<BlockPos> houses = new java.util.ArrayList<>();
+        for (int i = 0; i < count; i++) {
+            double angle = i * Math.PI * 2.0 / count + hashNoise((int) (islandIndex * 13 + i), 303) * 0.6;
+            double dist = 5.0 + hashNoise((int) (islandIndex * 19 + i), 401) * 3.0;
+            houses.add(new BlockPos(middle.getX() + (int) Math.round(Math.cos(angle) * dist), 0,
+                    middle.getZ() + (int) Math.round(Math.sin(angle) * dist)));
+        }
+        return houses;
+    }
+
+    /**
+     * Beefalo herds (BeefalowPlain: distributeprefabs beefalo 0.02 among grass 0.01 in 5 % of the room): the island
+     * has two herds of 3..5 beefalo, 55..65 blocks from the centre at 120 and 240 degrees from the meteorite.
+     */
+    public static List<BlockPos> beefaloSites(long islandIndex) {
+        List<BlockPos> sites = new java.util.ArrayList<>();
+        for (int herd = 0; herd < 2; herd++) {
+            double angle = landmarkAngle(islandIndex) + Math.PI * 2.0 * (herd + 1) / 3.0;
+            double dist = 55.0 + hashNoise((int) (islandIndex * 23 + herd), 503) * 10.0;
+            BlockPos middle = polar(islandIndex, angle, dist);
+            int count = 3 + (int) (hashNoise((int) (islandIndex * 29 + herd), 607) * 3.0);
+            for (int i = 0; i < count; i++) {
+                double a = hashNoise((int) (islandIndex * 37 + herd * 11 + i), 709) * Math.PI * 2.0;
+                double d = 1.0 + hashNoise((int) (islandIndex * 41 + herd * 7 + i), 811) * 4.0;
+                sites.add(new BlockPos(middle.getX() + (int) Math.round(Math.cos(a) * d), 0,
+                        middle.getZ() + (int) Math.round(Math.sin(a) * d)));
+            }
+        }
+        return sites;
+    }
+
+    /** Ground clearings around the landmarks: no trees there. */
+    private static boolean nearLandmark(long islandIndex, int wx, int wz) {
+        BlockPos king = pigKingSite(islandIndex);
+        if (Math.hypot(wx - king.getX(), wz - king.getZ()) < 5.0) {
+            return true;
+        }
+        for (BlockPos house : pigHouseSites(islandIndex)) {
+            if (Math.hypot(wx - house.getX(), wz - house.getZ()) < 3.0) {
+                return true;
+            }
+        }
+        for (BlockPos beefalo : beefaloSites(islandIndex)) {
+            if (Math.hypot(wx - beefalo.getX(), wz - beefalo.getZ()) < 4.0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** The wildlife entities (Pig King, beefalo) that stand in this chunk, at ground level. */
+    public static List<WildlifeSite> wildlife(ChunkPos chunkPos) {
+        long index = Math.round((chunkPos.getMinBlockX() + 8.0) / IslandState.SPACING);
+        List<WildlifeSite> sites = new java.util.ArrayList<>();
+        if (Math.abs(chunkPos.getMinBlockX() + 8 - index * (double) IslandState.SPACING) > IslandState.RADIUS + 16
+                || Math.abs(chunkPos.getMinBlockZ() + 8) > IslandState.RADIUS + 16) {
+            return sites;
+        }
+        BlockPos king = pigKingSite(index);
+        if (inChunk(chunkPos, king)) {
+            sites.add(new WildlifeSite(true, king.atY(islandSurfaceHeight(king.getX(), king.getZ()) + 1)));
+        }
+        for (BlockPos b : beefaloSites(index)) {
+            if (inChunk(chunkPos, b)) {
+                sites.add(new WildlifeSite(false, b.atY(islandSurfaceHeight(b.getX(), b.getZ()) + 1)));
+            }
+        }
+        return sites;
+    }
+
+    private static boolean inChunk(ChunkPos chunk, BlockPos pos) {
+        return pos.getX() >= chunk.getMinBlockX() && pos.getX() <= chunk.getMaxBlockX()
+                && pos.getZ() >= chunk.getMinBlockZ() && pos.getZ() <= chunk.getMaxBlockZ();
     }
 
     /**
@@ -303,6 +426,94 @@ public final class IslandChunkGenerator extends ChunkGenerator {
                 }
             }
         }
+        // Pig village: the houses whose position falls in this chunk.
+        long island = Math.round((startX + 8.0) / IslandState.SPACING);
+        if (Math.abs(startX + 8 - island * (double) IslandState.SPACING) <= IslandState.RADIUS + 16) {
+            for (BlockPos house : pigHouseSites(island)) {
+                if (house.getX() < startX || house.getX() >= startX + 16 || house.getZ() < startZ || house.getZ() >= startZ + 16) {
+                    continue;
+                }
+                int surface = islandSurfaceHeight(house.getX(), house.getZ());
+                if (surface < 0 || !columnBlock(house.getX(), house.getZ(), surface, surface).is(Blocks.GRASS_BLOCK)) {
+                    continue;
+                }
+                cursor.set(house.getX(), surface + 1, house.getZ());
+                level.setBlock(cursor, DSBlocks.PIGHOUSE.get().defaultBlockState(), Block.UPDATE_KNOWN_SHAPE);
+            }
+        }
+        // Rabbit holes: RABBITHOLE_P of the free grass columns, like the other scatter but placed here
+        // because the hole is a block entity that must exist (and tick) from the first chunk load.
+        for (int lx = 0; lx < 16; lx++) {
+            for (int lz = 0; lz < 16; lz++) {
+                int wx = startX + lx;
+                int wz = startZ + lz;
+                if (hashNoise(wx * 41 + 19, wz * 43 + 7) >= RABBITHOLE_P) {
+                    continue;
+                }
+                double radius = radiusToCenter(wx, wz);
+                if (radius < 10.0 || radius > IslandState.RADIUS - 4.0) {
+                    continue;
+                }
+                int surface = islandSurfaceHeight(wx, wz);
+                if (surface < 0 || !isGrassSurface(wx, wz, surface) || scatterBlock(wx, wz, surface) != null) {
+                    continue;
+                }
+                cursor.set(wx, surface + 1, wz);
+                if (level.getBlockState(cursor).isAir()) {
+                    level.setBlock(cursor, DSBlocks.RABBIT_HOLE.get().defaultBlockState(), Block.UPDATE_KNOWN_SHAPE);
+                }
+            }
+        }
+        placeBeehives(level, chunkPos, cursor);
+    }
+
+    /**
+     * Beehives scatter like the DST BGGrass room does (beehive 0.003 next to flower 0.112, same
+     * scale factor as the rest of the meadow) and Killer Bee Hives sit on a sparse landmark grid
+     * (DST places them only in the wasphive_grass_easy and BeeQueenBee layouts), away from the plaza.
+     */
+    private void placeBeehives(WorldGenLevel level, ChunkPos chunkPos, BlockPos.MutableBlockPos cursor) {
+        for (int lx = 0; lx < 16; lx++) {
+            for (int lz = 0; lz < 16; lz++) {
+                int wx = chunkPos.getMinBlockX() + lx;
+                int wz = chunkPos.getMinBlockZ() + lz;
+                int surface = islandSurfaceHeight(wx, wz);
+                if (surface < 0 || !isBeehiveColumn(wx, wz, surface)) {
+                    continue;
+                }
+                cursor.set(wx, surface + 1, wz);
+                if (level.getBlockState(cursor).isAir()) {
+                    level.setBlock(cursor, DSBlocks.BEEHIVE.get().defaultBlockState(), Block.UPDATE_KNOWN_SHAPE);
+                }
+            }
+        }
+        int hiveCell = 96;
+        int startX = chunkPos.getMinBlockX();
+        int startZ = chunkPos.getMinBlockZ();
+        for (int cx = Math.floorDiv(startX, hiveCell); cx * hiveCell < startX + 16; cx++) {
+            for (int cz = Math.floorDiv(startZ, hiveCell); cz * hiveCell < startZ + 16; cz++) {
+                if (hashNoise(cx * 389 + 41, cz * 463 + 17) > 0.5) {
+                    continue;
+                }
+                int wx = cx * hiveCell + (int) (hashNoise(cx * 7 + 5, cz * 7 + 6) * hiveCell);
+                int wz = cz * hiveCell + (int) (hashNoise(cx * 11 + 7, cz * 11 + 8) * hiveCell);
+                if (wx < startX || wx >= startX + 16 || wz < startZ || wz >= startZ + 16) {
+                    continue;
+                }
+                double radius = radiusToCenter(wx, wz);
+                if (radius < 40.0 || radius > IslandState.RADIUS - 12.0) {
+                    continue;
+                }
+                int surface = islandSurfaceHeight(wx, wz);
+                if (surface < 0 || !isGrassSurface(wx, wz, surface)) {
+                    continue;
+                }
+                cursor.set(wx, surface + 1, wz);
+                if (level.getBlockState(cursor).isAir()) {
+                    level.setBlock(cursor, DSBlocks.WASPHIVE.get().defaultBlockState(), Block.UPDATE_KNOWN_SHAPE);
+                }
+            }
+        }
     }
 
     /** An evergreen most of the time, a twig sapling otherwise (DST forest rooms mix both). */
@@ -322,6 +533,9 @@ public final class IslandChunkGenerator extends ChunkGenerator {
         int localZ = Math.floorMod(wz, 16);
         if (localX < 3 || localX > 12 || localZ < 3 || localZ > 12) {
             return;
+        }
+        if (nearLandmark(Math.round((double) wx / IslandState.SPACING), wx, wz)) {
+            return; // the pig village, the Pig King and the herds keep their ground clear
         }
         cursor.set(wx, surface + 1, wz);
         if (!level.getBlockState(cursor).isAir()) {

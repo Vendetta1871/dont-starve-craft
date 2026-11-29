@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "honey=0,burnt=false": {
+      "model": "dontstarve:block/beebox_0"
+    },
+    "honey=0,burnt=true": {
+      "model": "dontstarve:block/beebox_burnt"
+    },
+    "honey=1,burnt=false": {
+      "model": "dontstarve:block/beebox_1"
+    },
+    "honey=1,burnt=true": {
+      "model": "dontstarve:block/beebox_burnt"
+    },
+    "honey=2,burnt=false": {
+      "model": "dontstarve:block/beebox_2"
+    },
+    "honey=2,burnt=true": {
+      "model": "dontstarve:block/beebox_burnt"
+    },
+    "honey=3,burnt=false": {
+      "model": "dontstarve:block/beebox_3"
+    },
+    "honey=3,burnt=true": {
+      "model": "dontstarve:block/beebox_burnt"
+    }
+  }
+}
